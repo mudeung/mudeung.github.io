@@ -8,37 +8,29 @@
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<!-- =========================================
-     공유 링크 만료시간 확인
-     expires 값은 Unix 타임스탬프(밀리초)
-========================================= -->
 <script>
 (function () {
-    const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(location.search);
 
-    // expires 매개변수가 없는 기존 주소는 그대로 사용
-    if (!params.has("expires")) {
-        window.MUDEUNG_LINK_EXPIRED = false;
-        return;
-    }
+  if (!params.has("expires")) {
+    window.MUDEUNG_LINK_EXPIRED = false;
+    return;
+  }
 
-    const rawExpires = params.get("expires");
-    const expires = Number(rawExpires);
+  const rawExpires = params.get("expires");
+  const expires = Number(rawExpires);
 
-    window.MUDEUNG_LINK_EXPIRED =
-        rawExpires === "" ||
-        !Number.isSafeInteger(expires) ||
-        expires <= Date.now();
+  window.MUDEUNG_LINK_EXPIRED =
+    rawExpires === "" ||
+    !Number.isSafeInteger(expires) ||
+    expires <= Date.now();
 })();
 </script>
 
 <style>
 :root {
   color-scheme: light;
-  --primary: #b42318;
-  --surface: #fff;
   --border: #d7dbe0;
-  --muted: #626b76;
 }
 
 * {
@@ -54,17 +46,11 @@ body {
   text-align: center;
 }
 
-/* 암호 확인 전 본문 숨김 */
-body:not(.password-verified):not(.link-expired) > :not(#passwordPanel):not(#expiredPanel) {
-  visibility: hidden;
-}
-
-/* 만료된 경우 기존 콘텐츠 숨김 */
 body.link-expired > :not(#expiredPanel) {
   display: none !important;
 }
 
-h1, h2 {
+h2 {
   color: #ff4d4d;
   margin-bottom: 20px;
 }
@@ -95,42 +81,6 @@ h1, h2 {
   cursor: pointer;
 }
 
-button:active {
-  background: #cc0000;
-}
-
-.footer {
-  margin-top: 30px;
-  font-size: 13px;
-  color: #aaa;
-}
-     
-.phone-input {
-  display: block;
-  width: 90%;
-  max-width: 360px;
-  margin: 0 auto 15px;
-  padding: 14px;
-  font-size: 16px;
-  border-radius: 8px;
-  border: none;
-}
-
-.sms-button {
-  display: block;
-  width: 100%;
-  max-width: 360px;
-  margin: 0 auto;
-  padding: 18px;
-  font-size: 18px;
-  font-weight: bold;
-  border: none;
-  border-radius: 10px;
-  background: #ff4d4d;
-  color: #fff;
-  cursor: pointer;
-}
-
 .sms-button:active {
   background: #cc0000;
 }
@@ -141,87 +91,6 @@ button:active {
   color: #aaa;
 }
 
-/* 암호 입력창 */
-.password-panel {
-  width: min(420px, calc(100% - 32px));
-  max-width: 420px;
-  padding: 26px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--surface);
-  color: #20242a;
-  box-shadow: 0 18px 60px #00000025;
-}
-
-.password-panel::backdrop {
-  background: #111827cc;
-  backdrop-filter: blur(3px);
-}
-
-.password-panel h2 {
-  margin: 0 0 10px;
-  color: #20242a;
-  font-size: 22px;
-  text-align: left;
-}
-
-.password-panel > p {
-  color: var(--muted);
-  line-height: 1.6;
-  text-align: left;
-}
-
-/* 암호 입력과 확인 버튼 한 줄 배치 */
-.password-input-row {
-  display: flex;
-  align-items: stretch;
-  gap: 10px;
-  width: 100%;
-  margin-top: 20px;
-}
-
-.password-input-row input {
-  flex: 1;
-  width: 0;
-  min-width: 0;
-  height: 46px;
-  padding: 0 12px;
-  border: 1px solid #aeb5be;
-  border-radius: 10px;
-  background: #fff;
-  color: #20242a;
-  font: inherit;
-}
-
-.password-input-row .button {
-  flex: 0 0 82px;
-  width: 82px;
-  height: 46px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--primary);
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-#passwordStatus {
-  min-height: 24px;
-  margin: 8px 0 0;
-  color: var(--primary);
-  font-size: 14px;
-  text-align: left;
-}
-
-.password-input-row input:focus-visible,
-.password-input-row button:focus-visible {
-  outline: 3px solid #1769aa;
-  outline-offset: 3px;
-}
-
-/* 링크 만료 안내 */
 .expired-panel {
   width: min(420px, calc(100% - 32px));
   margin: 60px auto;
@@ -231,35 +100,17 @@ button:active {
   background: #fff;
   color: #20242a;
   line-height: 1.7;
-  box-shadow: 0 18px 60px #00000025;
 }
 
 .expired-panel h2 {
-  margin: 0 0 16px;
   color: #b42318;
 }
 
-.expired-panel p {
-  margin: 8px 0;
-}
-
-@media (max-width: 380px) {
-  body {
-    padding: 24px 12px;
-  }
-
-  .password-panel {
-    padding: 20px;
-  }
-}
 </style>
 </head>
 
 <body>
 
-<!-- =========================================
-     만료 링크 안내
-========================================= -->
 <div id="expiredPanel"
      class="expired-panel"
      role="alert"
@@ -277,48 +128,6 @@ button:active {
   </p>
 </div>
 
-<!-- =========================================
-     암호 입력창
-========================================= -->
-<dialog id="passwordPanel"
-        class="password-panel"
-        aria-labelledby="passwordHeading"
-        aria-describedby="passwordDescription">
-
-  <h2 id="passwordHeading">암호 입력</h2>
-
-  <p id="passwordDescription">
-    접속하려면 접속 암호를 입력하세요.
-  </p>
-
-  <form id="passwordForm">
-    <div class="password-input-row">
-
-      <input
-        id="accessPassword"
-        name="accessPassword"
-        type="password"
-        placeholder="접속 암호"
-        autocomplete="current-password"
-        maxlength="128"
-        required
-      >
-
-      <button type="submit" class="button">
-        확인
-      </button>
-
-    </div>
-
-    <p id="passwordStatus"
-       role="status"
-       aria-live="polite"></p>
-  </form>
-</dialog>
-
-<!-- =========================================
-     페이지 본문
-========================================= -->
 <h2>무등산 산악구조 🆘 링크 문자전송</h2>
 
 <p>
@@ -326,7 +135,6 @@ button:active {
   버튼을 눌러주세요.
 </p>
 
-<!-- 받는 사람 전화번호 -->
 <input
   class="phone-input"
   type="tel"
@@ -336,7 +144,6 @@ button:active {
   autocomplete="tel"
 />
 
-<!-- 문자 전송 -->
 <button class="sms-button" id="sendButton" type="button">
   📩 위치 링크 문자 보내기
 </button>
@@ -347,7 +154,6 @@ button:active {
 
 <br>
 
-<!-- 달콩이 이미지 -->
 <img
   src="https://mudeung.github.io/rescue/logogomir1.png"
   alt="달콩이 이미지"
@@ -355,83 +161,28 @@ button:active {
 >
 
 <script>
-/* =========================================
-   링크 만료 확인 및 화면 처리
-========================================= */
-(function () {
-  if (!window.MUDEUNG_LINK_EXPIRED) {
-    return;
-  }
 
-  // 만료된 경우 암호 입력창을 열지 않음
+/* 링크 만료 확인 */
+
+(function () {
+  if (!window.MUDEUNG_LINK_EXPIRED) return;
+
   document.body.classList.add("link-expired");
 
-  const panel = document.getElementById("passwordPanel");
-  const expiredPanel = document.getElementById("expiredPanel");
+  const panel = document.getElementById("expiredPanel");
 
   if (panel) {
-    panel.remove();
-  }
-
-  if (expiredPanel) {
-    expiredPanel.style.display = "block";
+    panel.style.display = "block";
   }
 })();
 
-/* =========================================
-   암호 확인
-========================================= */
-(function () {
-  // 만료된 링크는 암호 확인 절차를 실행하지 않음
-  if (window.MUDEUNG_LINK_EXPIRED) {
-    return;
-  }
 
-  const PASSWORD = "knps";
+/* 아이폰 / 안드로이드 문자 전송 */
 
-  const panel = document.getElementById("passwordPanel");
-  const form = document.getElementById("passwordForm");
-  const input = document.getElementById("accessPassword");
-  const status = document.getElementById("passwordStatus");
-
-  // 암호창 표시
-  panel.showModal();
-  input.focus();
-
-  form.addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    if (input.value === PASSWORD) {
-      document.body.classList.add("password-verified");
-
-      panel.close();
-      input.value = "";
-      status.textContent = "";
-    } else {
-      status.textContent = "암호가 올바르지 않습니다.";
-      input.value = "";
-      input.focus();
-    }
-  });
-
-  // ESC로 암호창 닫기 방지
-  panel.addEventListener("cancel", function (event) {
-    event.preventDefault();
-  });
-})();
-
-/* =========================================
-   iPhone / Android 공통 문자 전송
-   링크 유효시간: 1시간
-========================================= */
 function sendSMS() {
+
   if (window.MUDEUNG_LINK_EXPIRED) {
     alert("링크 사용 기간이 만료되었습니다.");
-    return;
-  }
-
-  if (!document.body.classList.contains("password-verified")) {
-    alert("먼저 접속 암호를 확인해주세요.");
     return;
   }
 
@@ -452,61 +203,75 @@ function sendSMS() {
     return;
   }
 
-  // 현재 시각부터 1시간 후 만료
+  // 1시간 유효 링크 생성
   const expires = Date.now() + 60 * 60 * 1000;
 
   const link =
     "https://mudeung.github.io/gps?expires=" + expires;
 
+  // URL은 반드시 마지막 줄에 단독 배치
   const message =
-    "[무등산 산악구조 요청]\n" +
-    "국립공원 특수구조대입니다. 링크를 클릭해 주세요.\n" +
+    "[무등산 산악구조 요청]\n\n" +
+    "국립공원 특수구조대입니다.\n" +
+    "아래 주소를 눌러 현재 위치를 확인해 주세요.\n\n" +
     link;
 
   const encodedMessage = encodeURIComponent(message);
 
-  // iPhone / iPad 판별
   const ua = navigator.userAgent;
+
   const isIOS =
     /iPhone|iPad|iPod/i.test(ua) ||
     (navigator.platform === "MacIntel" &&
      navigator.maxTouchPoints > 1);
 
-  // 운영체제별 SMS 주소 형식
-  const smsURL = isIOS
-    ? "sms:" + normalizedPhone + "&body=" + encodedMessage
-    : "sms:" + normalizedPhone + "?body=" + encodedMessage;
+  let smsURL;
 
-  // 버튼 클릭 이벤트 안에서 문자 앱 열기
+  if (isIOS) {
+
+    // iPhone 문자 작성 화면
+    smsURL =
+      "sms:" + normalizedPhone +
+      "&body=" + encodedMessage;
+
+  } else {
+
+    // Android 문자 작성 화면
+    smsURL =
+      "sms:" + normalizedPhone +
+      "?body=" + encodedMessage;
+  }
+
   window.location.href = smsURL;
 }
 
-/* =========================================
-   문자 전송 버튼 이벤트 연결
-========================================= */
-document.getElementById("sendButton").addEventListener("click", function (event) {
-  event.preventDefault();
-  sendSMS();
-});
-     
-/* =========================================
-   우클릭 및 단축키 방지
-========================================= */
-document.addEventListener("contextmenu", function (event) {
+
+/* 버튼 이벤트 */
+
+document.getElementById("sendButton")
+  .addEventListener("click", sendSMS);
+
+
+/* 우클릭 및 단축키 방지 */
+
+document.addEventListener("contextmenu", function(event) {
   event.preventDefault();
 });
 
-document.addEventListener("keydown", function (event) {
+document.addEventListener("keydown", function(event) {
+
   const key = event.key.toLowerCase();
 
   if (
     event.key === "F12" ||
     (event.ctrlKey && ["u", "s"].includes(key)) ||
-    (event.ctrlKey && event.shiftKey && ["i", "j", "c"].includes(key))
+    (event.ctrlKey && event.shiftKey &&
+     ["i", "j", "c"].includes(key))
   ) {
     event.preventDefault();
   }
 });
+
 </script>
 
 </body>
