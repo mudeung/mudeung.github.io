@@ -180,7 +180,7 @@ button:disabled {
 <header>
   <h2>💬 무등산 산악구조 실시간 채팅</h2>
   <div class="status">
-    🌐 산악구조 실시간 구조 대화
+    🌐 산악구조 실시간 공용 대화
   </div>
 </header>
 
@@ -335,6 +335,7 @@ $("joinBtn").onclick = async () => {
 // 4. 접속자 수 실시간 표시 (수정 버전)
 // ===================================
 
+
 function startPresence() {
 
   presenceRef = ref(
@@ -350,30 +351,38 @@ function startPresence() {
 
     console.log("Firebase 연결 성공!");
 
+    // 1단계: 접속자 등록
     try {
 
-      // 1. 연결 종료 시 자동 삭제 예약
-      await onDisconnect(presenceRef).remove();
-
-      console.log("자동 삭제 예약 성공");
-
-      // 2. 접속자 정보 저장
       await set(presenceRef, {
         uid: user.uid,
         nickname: nickname,
         joinedAt: serverTimestamp()
       });
 
-      console.log("접속자 등록 성공:", nickname);
-
-      $("notice").textContent = "";
+      console.log("1단계 성공: 접속자 등록");
 
     } catch(error) {
 
-      console.error("접속자 처리 실패:", error);
-
+      console.error("1단계 실패: 접속자 등록", error);
       $("notice").textContent =
-        "접속 오류: " + error.code;
+        "접속자 등록 실패: " + error.code;
+      return;
+
+    }
+
+    // 2단계: 연결 종료 시 자동 삭제 예약
+    try {
+
+      await onDisconnect(presenceRef).remove();
+
+      console.log("2단계 성공: 자동 삭제 예약");
+
+    } catch(error) {
+
+      console.error("2단계 실패: 자동 삭제 예약", error);
+      $("notice").textContent =
+        "자동 삭제 예약 실패: " + error.code;
 
     }
 
