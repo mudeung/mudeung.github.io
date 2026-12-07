@@ -15,6 +15,9 @@
 <meta name="apple-mobile-web-app-capable"
       content="yes">
 
+<meta name="mobile-web-app-capable"
+      content="yes">      
+      
 <meta name="apple-mobile-web-app-title"
       content="무등산 구조채팅">
   
@@ -533,6 +536,17 @@ $("joinBtn").onclick = async () => {
     listenOnlineUsers();
     listenMessages();
 
+// 푸시 알림 자동 활성화 확인
+if (
+  "Notification" in window &&
+  Notification.permission === "granted"
+) {
+  enablePush();
+} else {
+  $("pushStatus").textContent =
+    "푸시 알림을 받으려면 알림을 활성화해 주세요.";
+}
+        
   } catch(error) {
 
     $("loginNotice").textContent =
