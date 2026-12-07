@@ -518,14 +518,6 @@ $("joinBtn").onclick = async () => {
   // 닉네임 1시간 저장
   saveNickname(nickname);
 
-  // 브라우저 알림 권한 요청
-  if (
-    "Notification" in window &&
-    Notification.permission === "default"
-  ) {
-    Notification.requestPermission();
-  }
-
   $("joinBtn").disabled = true;
   $("loginNotice").textContent = "접속 중입니다...";
 
