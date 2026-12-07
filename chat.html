@@ -284,7 +284,48 @@ let presenceRef = null;
 let lastSentAt = 0;
 let lastSentText = "";
 
+// 새 메시지 알림 기준 시간
+let joinedAtForNotifications = Date.now();
+
 const $ = id => document.getElementById(id);
+
+// ===================================
+// 닉네임 1시간 자동 저장
+// ===================================
+
+const NICKNAME_KEY = "mudeungrescue_nickname";
+const NICKNAME_DURATION = 60 * 60 * 1000;
+
+// 저장된 닉네임 불러오기
+try {
+  const saved = JSON.parse(
+    localStorage.getItem(NICKNAME_KEY)
+  );
+
+  if (
+    saved &&
+    saved.nickname &&
+    saved.expiresAt > Date.now()
+  ) {
+    $("nickname").value = saved.nickname;
+  } else {
+    localStorage.removeItem(NICKNAME_KEY);
+  }
+
+} catch {
+  localStorage.removeItem(NICKNAME_KEY);
+}
+
+// 닉네임 저장
+function saveNickname(name) {
+  localStorage.setItem(
+    NICKNAME_KEY,
+    JSON.stringify({
+      nickname: name,
+      expiresAt: Date.now() + NICKNAME_DURATION
+    })
+  );
+}
 
 const messagesBox = $("messages");
 const messageInput = $("message");
@@ -304,6 +345,17 @@ $("joinBtn").onclick = async () => {
   if (!nickname) {
     alert("닉네임을 입력하세요.");
     return;
+  }
+
+  // 닉네임 1시간 저장
+  saveNickname(nickname);
+
+  // 브라우저 알림 권한 요청
+  if (
+    "Notification" in window &&
+    Notification.permission === "default"
+  ) {
+    Notification.requestPermission();
   }
 
   $("joinBtn").disabled = true;
@@ -329,7 +381,6 @@ $("joinBtn").onclick = async () => {
     $("joinBtn").disabled = false;
   }
 };
-
 
 // ===================================
 // 4. 접속자 수 실시간 표시 (수정 버전)
@@ -435,6 +486,34 @@ function listenMessages() {
     const data = snapshot.val();
 
     if (!data) return;
+    
+// ===================================
+// 새 메시지 브라우저 알림
+// ===================================
+
+if (
+  data.uid !== user.uid &&
+  data.time >= joinedAtForNotifications &&
+  document.hidden &&
+  "Notification" in window &&
+  Notification.permission === "granted"
+) {
+
+  const notification = new Notification(
+    "💬 무등산 산악구조 채팅",
+    {
+      body: (data.nickname || "사용자") +
+            " : " + (data.text || ""),
+      tag: snapshot.key
+    }
+  );
+
+  notification.onclick = () => {
+    window.focus();
+    notification.close();
+  };
+
+}
 
     const box = document.createElement("div");
 
