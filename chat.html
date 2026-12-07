@@ -269,6 +269,9 @@ const firebaseConfig = {
   appId: "1:167005457747:web:40ea240d3a1c6fc848e5a6"
 };
 
+// Firebase 웹 푸시 공개키
+const VAPID_KEY = "BGstLSP1GexH2Wezh6nL6uUBh5MsNnyUpX5by93_bfH9osLiATppffP22y0jlS9GiVhhVj3sYc9_mfuiiybMn_E";
+  
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
