@@ -81,15 +81,20 @@ self.addEventListener(
       }).then(async windowClients => {
 
         // 이미 열린 채팅창 확인
-        for (const client of windowClients) {
+       
+for (const client of windowClients) {
 
-          if ("focus" in client) {
+  if ("focus" in client) {
 
-            return client.focus();
+    if ("navigate" in client) {
+      await client.navigate(APP_URL);
+    }
 
-          }
+    return client.focus();
 
-        }
+  }
+
+}
 
         // 열린 창이 없으면 채팅방 열기
         return clients.openWindow(APP_URL);
