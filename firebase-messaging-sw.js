@@ -1,33 +1,16 @@
 
-/* 무등산 산악구조 FCM 백그라운드 푸시 */
+/* =========================================
+   무등산 산악구조 FCM 백그라운드 푸시
+   ========================================= */
 
-const APP_URL = new URL("./", self.registration.scope).href;
+// 1. 채팅 주소
+const APP_URL = new URL(
+  "./",
+  self.registration.scope
+).href;
 
-// 알림 클릭 처리
-self.addEventListener("notificationclick", event => {
 
-  event.notification.close();
-
-  event.waitUntil(
-    clients.matchAll({
-      type: "window",
-      includeUncontrolled: true
-    }).then(async windowClients => {
-
-      for (const client of windowClients) {
-        if ("focus" in client) {
-          return client.focus();
-        }
-      }
-
-      return clients.openWindow(APP_URL);
-
-    })
-  );
-
-});
-
-// Firebase SDK
+// 2. Firebase SDK
 importScripts(
   "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"
 );
@@ -36,10 +19,12 @@ importScripts(
   "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"
 );
 
-// Firebase 설정
+
+// 3. Firebase 설정
 firebase.initializeApp({
 
-  apiKey: "AIzaSyB3kkSHGKYBV3Xg25m6s4iEfcc20VCY-ac",
+  apiKey:
+    "AIzaSyB3kkSHGKYBV3Xg25m6s4iEfcc20VCY-ac",
 
   authDomain:
     "mudeungrescue-chat.firebaseapp.com",
@@ -58,6 +43,60 @@ firebase.initializeApp({
 
 });
 
-// 백그라운드 메시지 수신
-// notification payload는 FCM이 자동으로 알림 표시
+
+// 4. Firebase Messaging
 const messaging = firebase.messaging();
+
+
+// 5. 백그라운드 메시지 수신
+// notification payload는 Firebase가 자동 표시
+messaging.onBackgroundMessage(payload => {
+
+  console.log(
+    "백그라운드 메시지 수신:",
+    payload
+  );
+
+  // notification payload가 있는 경우
+  // 브라우저가 자동으로 알림을 표시하므로
+  // 여기서 showNotification을 다시 호출하지 않습니다.
+
+});
+
+
+// 6. 알림 클릭 처리
+self.addEventListener(
+  "notificationclick",
+  event => {
+
+    event.notification.close();
+
+    event.waitUntil(
+
+      clients.matchAll({
+
+        type: "window",
+        includeUncontrolled: true
+
+      }).then(async windowClients => {
+
+        // 이미 열린 채팅창 확인
+        for (const client of windowClients) {
+
+          if ("focus" in client) {
+
+            return client.focus();
+
+          }
+
+        }
+
+        // 열린 창이 없으면 채팅방 열기
+        return clients.openWindow(APP_URL);
+
+      })
+
+    );
+
+  }
+);
