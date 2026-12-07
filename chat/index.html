@@ -224,6 +224,18 @@ button:disabled {
     <button id="shareBtn">🔗 채팅 링크 복사</button>
   </div>
 
+<div id="pushArea" style="text-align:center;padding:9px;">
+  <button id="pushBtn">
+    🔔 푸시 알림 켜기
+  </button>
+
+  <div id="pushStatus"
+       style="font-size:12px;color:#666;margin-top:6px;">
+    새 메시지 알림을 받으려면 활성화하세요.
+  </div>
+</div>
+      
+      
   <div id="historyInfo">
     최근 대화 기록을 불러옵니다.
   </div>
@@ -270,6 +282,13 @@ import {
 }
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
+import {
+  getMessaging,
+  getToken,
+  onMessage,
+  isSupported
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";      
+      
 // ===================================
 // 1. Firebase 설정
 // ===================================
@@ -279,6 +298,7 @@ const firebaseConfig = {
   authDomain: "mudeungrescue-chat.firebaseapp.com",
   databaseURL: "https://mudeungrescue-chat-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "mudeungrescue-chat",
+  messagingSenderId: "167005457747",
   appId: "1:167005457747:web:40ea240d3a1c6fc848e5a6"
 };
 
@@ -350,6 +370,138 @@ const sendBtn = $("sendBtn");
 // 현재 브라우저 탭마다 별도의 접속 식별자
 const tabId = crypto.randomUUID();
 
+
+const WORKER_URL =
+  "https://mudeung-chat-push.mudeungrescue.workers.dev/";
+
+let messagingInstance = null;
+let foregroundListenerStarted = false;
+
+// 기기별 토큰 식별키 생성
+async function makeTokenKey(token) {
+  const data = new TextEncoder().encode(token);
+
+  const hash = await crypto.subtle.digest(
+    "SHA-256",
+    data
+  );
+
+  return "device_" +
+    Array.from(new Uint8Array(hash))
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
+}
+
+// 푸시 알림 활성화
+async function enablePush() {
+  const pushBtn = $("pushBtn");
+  const pushStatus = $("pushStatus");
+
+  if (!user) {
+    pushStatus.textContent = "먼저 채팅에 입장하세요.";
+    return;
+  }
+
+  pushBtn.disabled = true;
+  pushStatus.textContent = "푸시 알림 준비 중...";
+
+  try {
+    if (!("Notification" in window) ||
+        !("serviceWorker" in navigator)) {
+      throw new Error("이 브라우저는 웹 푸시를 지원하지 않습니다.");
+    }
+
+    if (!(await isSupported())) {
+      throw new Error("FCM을 지원하지 않는 브라우저입니다.");
+    }
+
+    let permission = Notification.permission;
+
+    if (permission === "default") {
+      permission = await Notification.requestPermission();
+    }
+
+    if (permission !== "granted") {
+      throw new Error("브라우저 알림 권한을 허용해 주세요.");
+    }
+
+    const registration =
+      await navigator.serviceWorker.register(
+        "/chat/firebase-messaging-sw.js",
+        { scope: "/chat/" }
+      );
+
+    await navigator.serviceWorker.ready;
+
+    messagingInstance = getMessaging(app);
+
+    const token = await getToken(
+      messagingInstance,
+      {
+        vapidKey: VAPID_KEY,
+        serviceWorkerRegistration: registration
+      }
+    );
+
+    if (!token) {
+      throw new Error("FCM 토큰 발급 실패");
+    }
+
+    const tokenKey = await makeTokenKey(token);
+
+    await set(
+      ref(
+        db,
+        "publicChat/fcmTokens/" +
+        user.uid + "/" + tokenKey
+      ),
+      {
+        token: token,
+        updatedAt: Date.now(),
+        platform: navigator.userAgent.slice(0, 200)
+      }
+    );
+
+    if (!foregroundListenerStarted) {
+      onMessage(messagingInstance, payload => {
+        console.log("FCM 수신:", payload);
+
+        if (
+          document.hidden &&
+          Notification.permission === "granted"
+        ) {
+          new Notification(
+            payload.notification?.title ||
+            "💬 무등산 산악구조 채팅",
+            {
+              body: payload.notification?.body ||
+                    "새 메시지가 도착했습니다.",
+              icon: "/chat/icon-192.png"
+            }
+          );
+        }
+      });
+
+      foregroundListenerStarted = true;
+    }
+
+    pushStatus.textContent =
+      "푸시 알림이 활성화되었습니다.";
+
+    pushBtn.textContent = "🔔 푸시 알림 활성화됨";
+
+  } catch (error) {
+    console.error("푸시 설정 오류:", error);
+
+    pushStatus.textContent =
+      "푸시 설정 실패: " + error.message;
+
+    pushBtn.disabled = false;
+  }
+}
+
+$("pushBtn").onclick = enablePush;
+      
 // ===================================
 // 3. 입장
 // ===================================
@@ -507,30 +659,6 @@ function listenMessages() {
 // 새 메시지 브라우저 알림
 // ===================================
 
-if (
-  data.uid !== user.uid &&
-  data.time >= joinedAtForNotifications &&
-  document.hidden &&
-  "Notification" in window &&
-  Notification.permission === "granted"
-) {
-
-  const notification = new Notification(
-    "💬 무등산 산악구조 채팅",
-    {
-      body: (data.nickname || "사용자") +
-            " : " + (data.text || ""),
-      tag: snapshot.key
-    }
-  );
-
-  notification.onclick = () => {
-    window.focus();
-    notification.close();
-  };
-
-}
-
     const box = document.createElement("div");
 
     box.className =
@@ -610,17 +738,63 @@ async function sendMessage() {
 
   try {
 
-    await push(
-      ref(db, "publicChat/messages"),
-      {
-        uid: user.uid,
-        nickname: nickname,
-        text: text,
-        time: Date.now()
-      }
-    );
+    
+const messageRef = push(
+  ref(db, "publicChat/messages")
+);
 
-    messageInput.value = "";
+// 1. Firebase에 메시지 저장
+await set(messageRef, {
+  uid: user.uid,
+  nickname: nickname,
+  text: text,
+  time: Date.now()
+});
+
+// 2. 입력창 비우기
+messageInput.value = "";
+
+// 3. Cloudflare Worker에 푸시 요청
+try {
+
+  const idToken = await user.getIdToken();
+
+  const response = await fetch(WORKER_URL, {
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + idToken
+    },
+
+    body: JSON.stringify({
+      messageId: messageRef.key
+    })
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+
+    console.error("푸시 발송 실패:", result);
+
+    $("notice").textContent =
+      "메시지는 전송됐지만 푸시 발송에 실패했습니다.";
+
+  } else {
+
+    console.log("푸시 발송 결과:", result);
+
+  }
+
+} catch(error) {
+
+  console.error("푸시 서버 오류:", error);
+
+  $("notice").textContent =
+    "메시지는 전송됐지만 푸시 서버 연결에 실패했습니다.";
+
+}
 
   } catch(error) {
 
