@@ -346,19 +346,18 @@ function startPresence() {
 
   onValue(connectedRef, async snapshot => {
 
-    if (snapshot.val() !== true) {
-      console.log("Firebase 연결 대기 중...");
-      return;
-    }
+    if (snapshot.val() !== true) return;
 
     console.log("Firebase 연결 성공!");
 
     try {
 
-      // 연결 종료 시 자동 삭제 예약
+      // 1. 연결 종료 시 자동 삭제 예약
       await onDisconnect(presenceRef).remove();
 
-      // 현재 접속자 정보 저장
+      console.log("자동 삭제 예약 성공");
+
+      // 2. 접속자 정보 저장
       await set(presenceRef, {
         uid: user.uid,
         nickname: nickname,
@@ -367,20 +366,20 @@ function startPresence() {
 
       console.log("접속자 등록 성공:", nickname);
 
+      $("notice").textContent = "";
+
     } catch(error) {
 
-      console.error("접속자 등록 실패:", error);
+      console.error("접속자 처리 실패:", error);
+
       $("notice").textContent =
-        "접속자 등록 오류: " + error.message;
+        "접속 오류: " + error.code;
 
     }
 
-  }, error => {
-    console.error("연결 상태 확인 실패:", error);
   });
 
 }
-
 
 // ===================================
 // 접속자 수 실시간 감시
