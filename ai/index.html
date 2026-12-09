@@ -788,6 +788,10 @@ select:focus-visible {
     최근 대화 기록을 불러옵니다.
   </div>
 
+<div id="historyInfo">
+  최근 대화 기록 최대 100개를 표시합니다.
+</div>
+      
   <div id="messages"></div>
 
   <div id="notice"></div>
@@ -1778,45 +1782,57 @@ $("aiSummaryBtn").onclick = async () => {
 
 };
 
-
 // =========================================
-// 8-4. 다국어 번역 → 한국어
+// 8-4. 다국어 자동 감지 → 한국어 번역
 // =========================================
 
 $("aiTranslateBtn").onclick = async () => {
 
   if (aiBusy) return;
 
-  const text = $("aiTranslateText").value.trim();
+  const input = $("aiTranslateText");
+  const output = $("aiTranslationResult");
+
+  if (!input || !output) {
+    aiStatus("번역 화면 요소를 찾을 수 없습니다.", "#d44");
+    return;
+  }
+
+  const text = input.value.trim();
 
   if (!text) {
     aiStatus("번역할 문장을 입력하세요.", "#d44");
+    input.focus();
     return;
   }
 
   aiBusy = true;
   $("aiTranslateBtn").disabled = true;
 
-  $("aiTranslationResult").textContent =
-    "한국어로 번역 중입니다...";
+  output.textContent = "언어 감지 및 한국어 번역 중...";
 
   try {
 
     const result = await callAI("/translate", {
-      text: text
+      text: text,
+      language: "ko"
     });
 
-    $("aiTranslationResult").textContent =
-      result.translation;
+    if (!result.translation) {
+      throw new Error("번역 결과가 없습니다.");
+    }
+
+    output.textContent = result.translation;
 
     aiStatus("한국어 번역 완료", "#159447");
 
-  } catch(error) {
+  } catch (error) {
 
-    $("aiTranslationResult").textContent =
-      error.message;
+    output.textContent = error.message;
 
-    aiStatus(error.message, "#d44");
+    aiStatus("번역 실패: " + error.message, "#d44");
+
+    console.error("번역 오류:", error);
 
   } finally {
 
@@ -1826,9 +1842,6 @@ $("aiTranslateBtn").onclick = async () => {
   }
 
 };
-
-
-console.log("무등산 Cohere AI 시스템 초기화 완료");
 
 /* =========================================
    우클릭 및 단축키 방지
