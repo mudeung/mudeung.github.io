@@ -521,8 +521,9 @@ select:focus-visible {
   font-size: 13px;
 }
 
+
 /* =========================================
-   PC : 왼쪽 AI / 오른쪽 채팅
+   PC : 왼쪽 AI / 오른쪽 실시간 채팅
 ========================================= */
 
 @media (min-width: 769px) {
@@ -533,11 +534,14 @@ select:focus-visible {
   }
 
   .app {
+    width: 100%;
     max-width: 1600px;
     height: calc(100dvh - 32px);
-    border-radius: 18px;
+    margin: auto;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: 18px;
   }
 
   header {
@@ -550,22 +554,31 @@ select:focus-visible {
 
   #chat {
     grid-row: 2;
-    display: none;
-    grid-template-columns:
-      minmax(280px, 0.75fr)
-      minmax(0, 1.6fr);
-    grid-template-rows:
-      auto auto auto minmax(0, 1fr) auto auto;
+    min-width: 0;
     min-height: 0;
+    overflow: hidden;
+
+    grid-template-columns:
+      minmax(300px, 0.8fr)
+      minmax(0, 1.7fr);
+
+    grid-template-rows:
+      auto
+      auto
+      auto
+      auto
+      minmax(0, 1fr)
+      auto
+      auto;
   }
 
   /* 접속 정보 */
-  .info {
+  #chat > .info {
     grid-column: 1 / -1;
     grid-row: 1;
   }
 
-  /* 공유 영역 */
+  /* 공유 및 푸시 버튼 */
   #chat > div:nth-child(2) {
     grid-column: 1 / -1;
     grid-row: 2;
@@ -577,45 +590,164 @@ select:focus-visible {
     grid-row: 3;
   }
 
-  /* 왼쪽 AI */
+  /* 왼쪽 AI 산악구조 */
   #aiArea {
     grid-column: 1;
-    grid-row: 4 / 7;
+    grid-row: 4 / 8;
+
+    min-width: 0;
     min-height: 0;
     max-height: none;
-    border-top: 0 !important;
-    border-right: 1px solid #dce5f2;
+
     overflow-y: auto;
+
+    border-top: none !important;
+    border-right: 1px solid #dce5f2;
   }
 
-  /* 오른쪽 채팅 */
+  /* 오른쪽 대화 기록 안내 */
   #historyInfo {
     grid-column: 2;
     grid-row: 4;
   }
 
+  /* 오른쪽 메시지 기록 */
   #messages {
     grid-column: 2;
     grid-row: 5;
+
+    min-width: 0;
     min-height: 0;
+
+    overflow-y: auto;
     padding: 25px;
+
+    background: #f6f8fc;
   }
 
+  /* 오른쪽 안내 */
   #notice {
     grid-column: 2;
     grid-row: 6;
   }
 
+  /* 오른쪽 최하단 메시지 입력창 */
   #sendArea {
     grid-column: 2;
     grid-row: 7;
+
+    display: flex;
+    width: 100%;
+    flex-shrink: 0;
+    padding: 14px;
+  }
+
+  #sendArea input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  #sendArea button {
+    flex: 0 0 85px;
   }
 
   #aiConversation {
     max-height: 300px;
   }
+}
+
+/* 대형 모니터 */
+@media (min-width: 1400px) {
+
+  #chat {
+    grid-template-columns:
+      minmax(350px, 0.8fr)
+      minmax(0, 1.7fr);
+  }
+
+  #messages {
+    padding: 30px;
+  }
 
 }
+
+/* 노트북 */
+@media (min-width: 769px) and (max-width: 1100px) {
+
+  body {
+    padding: 8px;
+  }
+
+  .app {
+    height: calc(100dvh - 16px);
+  }
+
+  #chat {
+    grid-template-columns:
+      minmax(260px, 0.8fr)
+      minmax(0, 1.5fr);
+  }
+
+  #aiArea {
+    padding: 10px !important;
+  }
+
+  #messages {
+    padding: 14px;
+  }
+
+}
+
+/* 모바일 */
+@media (max-width: 768px) {
+
+  body {
+    padding: 0;
+  }
+
+  .app {
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  #chat {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #aiArea {
+    flex: 0 1 auto;
+    max-height: 30dvh;
+    overflow-y: auto;
+  }
+
+  #messages {
+    flex: 1 1 0;
+    min-height: 100px;
+    overflow-y: auto;
+  }
+
+  #sendArea {
+    flex-shrink: 0;
+    padding: 8px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  #sendArea input {
+    height: 44px;
+  }
+
+  #sendArea button {
+    flex: 0 0 65px;
+    height: 44px;
+  }
+
+}
+
 
 /* =========================================
    대형 모니터
@@ -1476,7 +1608,9 @@ $("joinBtn").onclick = async () => {
     user = result.user;
 
     $("login").style.display = "none";
-    $("chat").style.display = "flex";
+
+$("chat").style.display =
+  window.innerWidth >= 769 ? "grid" : "flex";
 
     startPresence();
 listenOnlineUsers();
