@@ -842,6 +842,61 @@ select:focus-visible {
 
 }
 
+
+/* =========================================
+   PC 채팅 영역 순서 변경
+   기록 → 대화창 → 입력창
+========================================= */
+
+@media (min-width: 769px) {
+
+  #historyInfo {
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+  }
+
+  #messages {
+    grid-column: 2 !important;
+    grid-row: 5 !important;
+    min-height: 0 !important;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  #sendArea {
+    grid-column: 2 !important;
+    grid-row: 6 / 8 !important;
+    align-self: end;
+    padding: 15px !important;
+  }
+
+  #sendArea input,
+  #sendArea button {
+    height: 52px !important;
+  }
+
+}
+
+/* 모바일도 기록 → 대화창 → 입력창 */
+
+@media (max-width: 768px) {
+
+  #historyInfo {
+    order: 1;
+  }
+
+  #messages {
+    order: 2;
+    flex: 1 1 0 !important;
+    min-height: 100px;
+  }
+
+  #sendArea {
+    order: 3;
+  }
+
+}
+      
 </style>
 
 </head>
