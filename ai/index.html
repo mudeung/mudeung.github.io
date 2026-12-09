@@ -561,22 +561,25 @@ button:disabled {
 
     <strong>🌐 다국어 번역</strong>
 
-    <div style="display:flex;gap:7px;margin-top:9px;">
+    
+<div style="display:flex;gap:7px;margin-top:9px;">
 
-      <select id="aiLanguage"
-              style="flex:1;min-width:0;padding:10px;border:1px solid #ddd;border-radius:9px;">
+  <div style="
+    flex:1;
+    padding:10px;
+    border:1px solid #ddd;
+    border-radius:9px;
+    background:#fff;
+    text-align:center;
+  ">
+    자동 언어 감지 → 한국어
+  </div>
 
-        <option value="en">영어</option>
-        <option value="ja">일본어</option>
-        <option value="zh">중국어</option>
-        <option value="vi">베트남어</option>
-        <option value="es">스페인어</option>
+  <button id="aiTranslateBtn">
+    한국어 번역
+  </button>
 
-      </select>
-
-      <button id="aiTranslateBtn">번역하기</button>
-
-    </div>
+</div>
 
     <textarea id="aiTranslateText"
               maxlength="3000"
