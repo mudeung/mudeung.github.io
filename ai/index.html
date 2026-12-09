@@ -23,106 +23,173 @@
   
 <style>
 
+/* =========================================
+   무등산 산악구조 통합 상황실
+   GLOBAL DESIGN SYSTEM
+========================================= */
+
+:root {
+  --bg: #eef2f7;
+  --surface: #ffffff;
+  --surface-soft: #f4f7fb;
+  --navy: #101e35;
+  --navy-light: #1b3151;
+  --primary: #2463d9;
+  --primary-dark: #174bb3;
+  --cyan: #24b8d8;
+  --green: #16a36a;
+  --red: #e34444;
+  --orange: #e88b24;
+  --text: #202b3c;
+  --muted: #7b8798;
+  --border: #e2e8f0;
+  --shadow: 0 5px 20px #172b4d12;
+  --radius: 14px;
+}
+
+/* 전체 초기화 */
 
 * {
   box-sizing: border-box;
 }
 
-:root {
-  --bg: #0b1423;
-  --panel: #14243a;
-  --panel2: #1b304b;
-  --border: #293e58;
-  --primary: #2785ef;
-  --text: #f1f6ff;
-  --muted: #9aafc9;
-  --danger: #f04452;
-  --success: #25c58a;
+html {
+  height: 100%;
 }
 
 body {
   margin: 0;
+  min-height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: Arial, sans-serif;
+  font-family:
+    Pretendard,
+    "Noto Sans KR",
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
+
+/* 인증 전 화면 숨김 */
 
 body:not(.password-verified):not(.link-expired)
 > :not(#passwordPanel):not(#expiredPanel) {
   visibility: hidden;
 }
 
+/* 메인 앱 */
+
 .app {
-  max-width: 1100px;
-  min-height: 100dvh;
+  width: 100%;
+  max-width: 760px;
+  height: 100dvh;
+  min-height: 500px;
   margin: auto;
-  background: var(--bg);
+  background: var(--surface);
   display: flex;
   flex-direction: column;
-  padding: 12px;
-  gap: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
 }
 
+/* 상단 상황실 헤더 */
+
 header {
-  background: linear-gradient(120deg,#173b67,#10243e);
-  border: 1px solid #31577d;
-  border-radius: 16px;
-  padding: 20px;
-  text-align: left;
-  box-shadow: 0 8px 25px #0004;
+  position: relative;
+  padding: 22px 18px;
+  color: white;
+  text-align: center;
+  background:
+    linear-gradient(
+      120deg,
+      #101e35,
+      #17447c,
+      #2463d9
+    );
+  border-bottom: 3px solid var(--cyan);
 }
 
 header h2 {
-  margin: 0 0 8px;
-  font-size: 22px;
+  margin: 0 0 9px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
 }
 
 .status {
-  color: #9bc9fa;
+  color: #d8eaff;
   font-size: 12px;
+  letter-spacing: .2px;
 }
+
+/* 로그인 */
 
 #login {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 25px;
-  margin: auto;
   width: 100%;
-  max-width: 440px;
+  margin: auto;
+  padding: 28px;
 }
 
-input, button, select, textarea {
+#login h3 {
+  margin-bottom: 20px;
+  font-size: 21px;
+  text-align: center;
+}
+
+/* 입력 및 버튼 */
+
+input,
+textarea,
+select,
+button {
   font-family: inherit;
   font-size: 14px;
 }
 
-input, textarea, select {
-  background: #0e1b2d;
-  color: white;
+input,
+textarea,
+select {
+  color: var(--text);
+  background: white;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 13px;
-  min-width: 0;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
 }
 
-input::placeholder,
-textarea::placeholder {
-  color: #8295ad;
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px #2463d91a;
+}
+
+input {
+  min-width: 0;
+  padding: 13px;
 }
 
 button {
-  background: var(--primary);
+  min-height: 42px;
+  padding: 10px 15px;
   color: white;
+  background: var(--primary);
   border: 0;
   border-radius: 10px;
-  padding: 12px;
+  font-weight: 700;
   cursor: pointer;
-  font-weight: 600;
+  transition:
+    background .2s,
+    transform .15s,
+    opacity .2s;
 }
 
 button:hover {
-  filter: brightness(1.12);
+  background: var(--primary-dark);
+}
+
+button:active {
+  transform: scale(.98);
 }
 
 button:disabled {
@@ -136,200 +203,269 @@ button:disabled {
   margin: 7px 0;
 }
 
+/* 채팅 영역 */
+
 #chat {
   display: none;
   flex: 1;
   min-height: 0;
   flex-direction: column;
-  gap: 10px;
+  overflow: hidden;
 }
+
+/* 접속 상태 */
 
 .info {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 15px;
+  gap: 10px;
+  padding: 13px 15px;
+  background: var(--surface-soft);
+  border-bottom: 1px solid var(--border);
   font-size: 13px;
-  color: var(--muted);
+  font-weight: 700;
 }
 
 .online {
-  color: var(--success);
-  font-weight: bold;
+  color: var(--green);
+  white-space: nowrap;
+  font-weight: 800;
 }
+
+/* 공유 및 푸시 버튼 */
 
 #share,
 #pushArea {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
-  text-align: center;
+  padding: 7px 12px;
+  background: white;
+}
+
+#share {
+  padding-bottom: 2px;
 }
 
 #share button,
 #pushArea button {
-  width: min(100%, 260px);
-  min-height: 42px;
+  width: 100%;
+  height: 42px;
+  font-size: 13px;
+  border-radius: 10px;
 }
 
 #pushStatus {
-  color: var(--muted) !important;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
 }
 
+/* 기록 안내 */
+
 #historyInfo {
-  background: #102b48;
-  border-left: 3px solid var(--primary);
-  border-radius: 7px;
-  padding: 11px;
+  padding: 9px;
   text-align: center;
-  color: #b6d8ff;
-  font-size: 12px;
+  font-size: 11px;
+  color: var(--muted);
+  background: #fafbfd;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
+
+/* 메시지 영역 */
 
 #messages {
   flex: 1;
-  min-height: 220px;
-  max-height: 480px;
+  min-height: 100px;
   overflow-y: auto;
-  background: #101d30;
-  border: 1px solid var(--border);
-  border-radius: 14px;
   padding: 15px;
+  background: #f6f8fc;
+  scroll-behavior: smooth;
 }
+
+#messages::-webkit-scrollbar,
+#aiConversation::-webkit-scrollbar {
+  width: 5px;
+}
+
+#messages::-webkit-scrollbar-thumb,
+#aiConversation::-webkit-scrollbar-thumb {
+  background: #c8d2e1;
+  border-radius: 10px;
+}
+
+/* 채팅 말풍선 */
 
 .msg {
-  background: #20344e;
-  border: 1px solid #304968;
-  border-radius: 12px;
-  padding: 11px;
-  margin: 9px 0;
   width: fit-content;
   max-width: 85%;
+  margin: 9px 0;
+  padding: 12px 14px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 5px 14px 14px 14px;
+  box-shadow: 0 2px 6px #00000008;
   overflow-wrap: anywhere;
-  color: white;
+  line-height: 1.55;
+  font-size: 14px;
 }
 
-.mine {
-  background: #164a7c;
-  border-color: #2879bd;
+.msg.mine {
   margin-left: auto;
+  background: #e3edff;
+  border-color: #cbdcff;
+  border-radius: 14px 5px 14px 14px;
 }
 
 .nick {
+  margin-bottom: 6px;
+  color: var(--primary);
   font-size: 12px;
-  color: #76baff;
-  font-weight: bold;
-  margin-bottom: 5px;
+  font-weight: 800;
 }
 
 .time {
+  margin-top: 7px;
+  color: var(--muted);
   font-size: 10px;
-  color: #9aafc9;
-  margin-top: 6px;
+  text-align: right;
 }
+
+/* 전송창 */
 
 #sendArea {
   display: flex;
   gap: 8px;
   padding: 12px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  background: white;
+  border-top: 1px solid var(--border);
 }
 
 #sendArea input {
   flex: 1;
   width: 50%;
+  height: 46px;
 }
 
 #sendArea button {
-  width: 75px;
+  flex: 0 0 75px;
+  height: 46px;
 }
+
+/* 안내 메시지 */
 
 #notice {
-  text-align: center;
-  padding: 7px;
-  color: #ff7777;
-  font-size: 12px;
   min-height: 22px;
+  padding: 4px;
+  color: var(--red);
+  font-size: 12px;
+  text-align: center;
 }
 
-/* AI 통합 상황실 */
+/* AI 상황실 */
 
 #aiArea {
-  background: var(--panel) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 14px;
-  padding: 15px !important;
-  color: var(--text);
+  flex-shrink: 0;
+  padding: 13px !important;
+  background: #edf3fc !important;
+  border-top: 1px solid #dce5f2 !important;
 }
 
 #aiArea h3 {
-  color: #78baff !important;
-  font-size: 17px;
+  margin: 4px 0 13px !important;
+  color: var(--navy) !important;
+  font-size: 16px;
+  font-weight: 800;
 }
 
-#aiArea strong {
-  color: #e7f1ff;
-}
+/* AI 메뉴 버튼 */
 
 #aiArea button {
-  min-height: 42px;
+  min-height: 40px;
+  border-radius: 9px;
+  font-size: 12px;
 }
+
+/* AI 카드 */
 
 #aiRiskArea,
 #aiConsultArea,
 #aiSummaryArea,
 #aiTranslateArea {
-  background: var(--panel2) !important;
+  padding: 13px !important;
+  margin-top: 10px !important;
+  background: white !important;
   border: 1px solid var(--border);
   border-radius: 12px !important;
-  color: white;
+  box-shadow: 0 2px 8px #10234408;
 }
 
-#aiRiskResult,
-#aiStatus {
-  color: var(--muted) !important;
+#aiRiskArea strong,
+#aiConsultArea strong,
+#aiSummaryArea strong,
+#aiTranslateArea strong {
+  color: var(--navy);
+  font-size: 13px;
 }
+
+/* AI 상담 */
 
 #aiConversation {
-  color: white;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 5px;
 }
 
-#aiArea textarea {
-  background: #0e1b2d;
-  color: white;
+#aiQuestion,
+#aiTranslateText {
+  min-width: 0;
+  padding: 11px;
+  font-size: 13px;
 }
 
-#aiLanguage {
-  background: #0e1b2d;
-  color: white;
+#aiTranslateText {
+  min-height: 75px;
+  resize: vertical;
 }
 
-/* 암호창 */
+/* AI 결과 */
+
+#aiRiskResult,
+#aiSummaryResult,
+#aiTranslationResult {
+  color: var(--text);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+#aiStatus {
+  padding: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* 암호 입력창 */
 
 .password-panel {
   width: min(420px, calc(100% - 32px));
-  max-width: 420px;
   padding: 26px;
+  color: var(--text);
+  background: white;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: #14243a;
-  color: white;
-  box-shadow: 0 18px 60px #0008;
+  box-shadow: 0 18px 60px #00000025;
 }
 
 .password-panel::backdrop {
-  background: #050b16dd;
+  background: #101e35cc;
   backdrop-filter: blur(4px);
 }
 
 .password-panel h2 {
-  color: white;
+  margin: 0 0 10px;
+  font-size: 22px;
 }
 
 .password-panel > p {
@@ -340,61 +476,98 @@ button:disabled {
 .password-input-row {
   display: flex;
   gap: 10px;
-  width: 100%;
   margin-top: 20px;
 }
 
 .password-input-row input {
   flex: 1;
   width: 0;
-  min-width: 0;
   height: 46px;
 }
 
 .password-input-row .button {
   flex: 0 0 82px;
-  width: 82px;
   height: 46px;
+  background: var(--primary);
 }
 
 #passwordStatus {
   min-height: 24px;
-  color: #78baff;
-  font-size: 14px;
+  color: var(--red);
+  font-size: 13px;
 }
 
-@media (max-width: 600px) {
+/* 작은 화면 */
+
+@media (max-width: 480px) {
+
   .app {
-    padding: 8px;
-    gap: 8px;
+    height: 100dvh;
+    min-height: 0;
   }
 
   header {
-    padding: 16px;
+    padding: 17px 12px;
   }
 
   header h2 {
-    font-size: 18px;
+    font-size: 17px;
   }
 
   #messages {
-    max-height: none;
-    min-height: 180px;
-  }
-
-  #aiArea {
-    padding: 11px !important;
+    padding: 10px;
   }
 
   .msg {
-    max-width: 92%;
+    max-width: 90%;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  #aiArea {
+    padding: 9px !important;
+  }
+
+  #aiArea h3 {
+    font-size: 15px;
   }
 
   #sendArea {
     padding: 9px;
   }
+
+  #sendArea input,
+  #sendArea button {
+    height: 43px;
+  }
+
+  #aiTranslateArea,
+  #aiConsultArea,
+  #aiSummaryArea,
+  #aiRiskArea {
+    padding: 10px !important;
+  }
+
 }
 
+/* 접근성 */
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid #24b8d8;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
 
 </style>
 </head>
