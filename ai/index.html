@@ -1043,7 +1043,71 @@ select:focus-visible {
     flex-shrink: 0;
   }
 
-}      
+} 
+
+
+/* 접속자 목록 */
+.info {
+  position: relative;
+}
+
+#onlineToggle {
+  padding: 7px 10px;
+  min-height: 34px;
+  background: transparent;
+  color: #16a36a;
+  border: 1px solid #b7e5d0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#onlineToggle:hover {
+  background: #e8f8ef;
+}
+
+#onlineUsersPanel {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 5px);
+  right: 10px;
+  width: min(340px, calc(100vw - 30px));
+  max-height: 350px;
+  overflow-y: auto;
+  padding: 15px;
+  background: white;
+  color: #202b3c;
+  border: 1px solid #dce5f2;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px #00000020;
+}
+
+#onlineUsersPanel strong {
+  display: block;
+  margin-bottom: 12px;
+  color: #174bb3;
+}
+
+.online-user {
+  padding: 10px;
+  margin-top: 7px;
+  background: #f3f7fc;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.online-user .user-name {
+  color: #174bb3;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.online-user .user-id {
+  color: #667085;
+  font-size: 11px;
+}
+      
 </style>
 
 </head>
@@ -1116,9 +1180,16 @@ select:focus-visible {
 
   <div class="info">
     <span>🌐 산악구조대 공용 채팅</span>
-    <span class="online">
-      ● 접속자 <span id="onlineCount">0</span>명
-    </span>
+    
+<button id="onlineToggle" class="online">
+  ● 접속자 <span id="onlineCount">0</span>명 ▼
+</button>
+
+<div id="onlineUsersPanel" style="display:none;">
+  <strong>현재 접속자 목록</strong>
+  <div id="onlineUsersList"></div>
+</div>
+
   </div>
 
 <div style="
@@ -1739,15 +1810,60 @@ function listenOnlineUsers() {
 
   const presenceList = ref(db, "publicChat/presence");
 
+  const toggle = $("onlineToggle");
+  const panel = $("onlineUsersPanel");
+  const list = $("onlineUsersList");
+
+  // 접속자 목록 열기 / 닫기
+  toggle.onclick = () => {
+
+    const isOpen = panel.style.display === "block";
+
+    panel.style.display = isOpen ? "none" : "block";
+
+  };
+
+  // 접속자 실시간 감시
   onValue(presenceList, snapshot => {
 
     const data = snapshot.val() || {};
 
-    const count = Object.keys(data).length;
+    const users = Object.values(data);
 
-    $("onlineCount").textContent = count;
+    $("onlineCount").textContent = users.length;
 
-    console.log("현재 접속자:", count);
+    // 기존 목록 초기화
+    list.replaceChildren();
+
+    if (users.length === 0) {
+
+      list.textContent = "현재 접속자가 없습니다.";
+
+      return;
+    }
+
+    users.forEach(userData => {
+
+      const item = document.createElement("div");
+      item.className = "online-user";
+
+      const name = document.createElement("div");
+      name.className = "user-name";
+
+      name.textContent =
+        "● " + (userData.nickname || "사용자");
+
+      const uid = document.createElement("div");
+      uid.className = "user-id";
+
+      uid.textContent =
+        "Firebase ID: " + (userData.uid || "확인 불가");
+
+      item.append(name, uid);
+
+      list.appendChild(item);
+
+    });
 
   }, error => {
 
