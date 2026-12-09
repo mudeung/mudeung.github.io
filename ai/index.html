@@ -738,28 +738,62 @@ select:focus-visible {
 
   </div>
 
-  <div id="aiTranslateArea"
-       style="margin-top:12px;padding:10px;background:white;border-radius:10px;">
+ <div id="aiTranslateArea"
+     style="
+       display:block !important;
+       visibility:visible !important;
+       width:100%;
+       margin-top:12px;
+       padding:14px;
+       background:#ffffff;
+       border:1px solid #dce5f2;
+       border-radius:12px;
+     ">
 
-    <strong>🌐 다국어 번역</strong>
+  <strong>🌐 다국어 번역</strong>
 
-    
-<div style="display:flex;gap:7px;margin-top:9px;">
-
-  <div style="
-    flex:1;
-    padding:10px;
-    border:1px solid #ddd;
-    border-radius:9px;
-    background:#fff;
-    text-align:center;
-  ">
+  <div style="margin-top:10px;color:#2463d9;font-size:13px;">
     자동 언어 감지 → 한국어
   </div>
 
-  <button id="aiTranslateBtn">
-    한국어 번역
+  <textarea
+    id="aiTranslateText"
+    maxlength="3000"
+    placeholder="영어, 일본어, 중국어 등 번역할 문장을 입력하세요."
+    style="
+      display:block;
+      visibility:visible;
+      width:100%;
+      min-height:100px;
+      margin-top:10px;
+      padding:12px;
+      border:1px solid #cbd5e1;
+      border-radius:10px;
+      resize:vertical;
+      background:#fff;
+      color:#202b3c;
+      font-size:14px;
+    "
+  ></textarea>
+
+  <button
+    id="aiTranslateBtn"
+    type="button"
+    style="width:100%;margin-top:10px;">
+    🌐 한국어로 번역하기
   </button>
+
+  <div
+    id="aiTranslationResult"
+    style="
+      display:block;
+      min-height:20px;
+      margin-top:12px;
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+      line-height:1.7;
+    ">
+  </div>
 
 </div>
 
