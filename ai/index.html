@@ -21,13 +21,12 @@
 <meta name="apple-mobile-web-app-title"
       content="무등산 구조채팅">
   
+
 <style>
-
-
 
 /* =========================================
    무등산 산악구조 통합 상황실
-   RESPONSIVE DESIGN SYSTEM
+   COMPLETE RESPONSIVE DESIGN SYSTEM
 ========================================= */
 
 :root {
@@ -61,11 +60,11 @@ html,
 body {
   width: 100%;
   height: 100%;
+  min-height: 100%;
   margin: 0;
 }
 
 body {
-  min-height: 100%;
   overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
@@ -77,13 +76,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* 인증 전 화면 숨김 */
-
-body:not(.password-verified):not(.link-expired)
-> :not(#passwordPanel):not(#expiredPanel) {
-  visibility: hidden;
-}
-
 /* =========================================
    2. 메인 앱
 ========================================= */
@@ -93,6 +85,7 @@ body:not(.password-verified):not(.link-expired)
   flex-direction: column;
   width: 100%;
   max-width: 760px;
+  height: 100vh;
   height: 100dvh;
   min-height: 0;
   margin: auto;
@@ -102,7 +95,7 @@ body:not(.password-verified):not(.link-expired)
 }
 
 /* =========================================
-   3. 상단 헤더
+   3. 헤더
 ========================================= */
 
 header {
@@ -122,7 +115,7 @@ header {
 
 header h2 {
   margin: 0 0 9px;
-  font-size: clamp(16px, 2vw, 22px);
+  font-size: clamp(16px, 2vw, 23px);
   font-weight: 800;
   letter-spacing: -0.6px;
 }
@@ -134,7 +127,7 @@ header h2 {
 }
 
 /* =========================================
-   4. 공통 입력 및 버튼
+   4. 입력창 및 버튼
 ========================================= */
 
 input,
@@ -233,7 +226,7 @@ select:focus-visible {
 
 #chat {
   display: none;
-  flex: 1;
+  flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
@@ -288,7 +281,6 @@ select:focus-visible {
 #pushStatus {
   flex-shrink: 0;
   padding: 5px;
-  margin-top: 0;
   color: var(--muted);
   text-align: center;
   font-size: 12px;
@@ -300,27 +292,29 @@ select:focus-visible {
 
 #historyInfo {
   flex-shrink: 0;
-  padding: 9px;
+  padding: 10px;
   color: var(--muted);
   background: #fafbfd;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* =========================================
-   10. 메시지 영역
+   10. 메시지 대화창
 ========================================= */
 
 #messages {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
-  min-height: 100px;
+  min-height: 0;
   padding: 15px;
+  overflow-x: hidden;
   overflow-y: auto;
   background: #f6f8fc;
   scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
 }
 
 #messages::-webkit-scrollbar,
@@ -342,15 +336,15 @@ select:focus-visible {
 
 .msg {
   width: fit-content;
-  max-width: 85%;
+  max-width: 90%;
   margin: 9px 0;
-  padding: 12px 14px;
+  padding: 13px 15px;
   overflow-wrap: anywhere;
   background: white;
   border: 1px solid var(--border);
   border-radius: 5px 14px 14px 14px;
   box-shadow: 0 2px 6px #00000008;
-  line-height: 1.55;
+  line-height: 1.6;
   font-size: 14px;
 }
 
@@ -389,7 +383,7 @@ select:focus-visible {
 }
 
 #sendArea input {
-  flex: 1;
+  flex: 1 1 auto;
   width: 0;
   min-width: 0;
   height: 46px;
@@ -422,9 +416,11 @@ select:focus-visible {
   min-width: 0;
   min-height: 0;
   padding: 13px !important;
+  overflow-x: hidden;
   overflow-y: auto;
   background: #edf3fc !important;
   border-top: 1px solid #dce5f2 !important;
+  -webkit-overflow-scrolling: touch;
 }
 
 #aiArea h3 {
@@ -466,20 +462,20 @@ select:focus-visible {
 /* AI 상담 */
 
 #aiConversation {
-  max-height: 180px;
+  max-height: 220px;
   padding: 5px;
   overflow-y: auto;
 }
 
 #aiQuestion,
 #aiTranslateText {
+  width: 100%;
   min-width: 0;
   padding: 11px;
   font-size: 13px;
 }
 
 #aiTranslateText {
-  width: 100%;
   min-height: 75px;
   resize: vertical;
 }
@@ -562,7 +558,7 @@ select:focus-visible {
 @media (min-width: 769px) {
 
   body {
-    padding: 20px;
+    padding: 16px;
     background: #e8edf5;
   }
 
@@ -572,7 +568,7 @@ select:focus-visible {
     grid-template-rows: auto minmax(0, 1fr);
     width: 100%;
     max-width: 1440px;
-    height: calc(100dvh - 40px);
+    height: calc(100dvh - 32px);
     min-height: 0;
     border-radius: 18px;
   }
@@ -580,7 +576,7 @@ select:focus-visible {
   header {
     grid-column: 1;
     grid-row: 1;
-    padding: 24px;
+    padding: 23px;
   }
 
   #login {
@@ -592,7 +588,8 @@ select:focus-visible {
     grid-column: 1;
     grid-row: 2;
     display: none;
-    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-columns:
+      minmax(0, 1fr) 340px;
     grid-template-rows:
       auto auto auto minmax(0, 1fr) auto auto;
     min-height: 0;
@@ -617,6 +614,7 @@ select:focus-visible {
     grid-column: 2;
     grid-row: 4 / 7;
     min-height: 0;
+    max-height: none;
     overflow-y: auto;
     border-top: 0 !important;
     border-left: 1px solid #dce5f2 !important;
@@ -631,6 +629,7 @@ select:focus-visible {
     grid-column: 1;
     grid-row: 5;
     min-height: 0;
+    padding: 22px;
   }
 
   #notice {
@@ -641,6 +640,16 @@ select:focus-visible {
   #sendArea {
     grid-column: 1 / -1;
     grid-row: 7;
+    padding: 14px;
+  }
+
+  #sendArea input,
+  #sendArea button {
+    height: 50px;
+  }
+
+  #sendArea button {
+    flex-basis: 90px;
   }
 
   #aiConversation {
@@ -662,8 +671,27 @@ select:focus-visible {
 
 @media (min-width: 1200px) {
 
+  body {
+    padding: 20px;
+  }
+
+  .app {
+    height: calc(100dvh - 40px);
+  }
+
   #chat {
-    grid-template-columns: minmax(0, 1fr) 380px;
+    grid-template-columns:
+      minmax(0, 1fr) 380px;
+  }
+
+  #messages {
+    padding: 26px;
+  }
+
+  .msg {
+    max-width: 90%;
+    padding: 15px 18px;
+    font-size: 15px;
   }
 
 }
@@ -684,7 +712,8 @@ select:focus-visible {
   }
 
   #chat {
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns:
+      minmax(0, 1fr) 320px;
   }
 
 }
@@ -701,6 +730,7 @@ select:focus-visible {
 
   .app {
     width: 100%;
+    max-width: 100%;
     height: 100dvh;
     border-radius: 0;
   }
@@ -709,12 +739,19 @@ select:focus-visible {
     font-size: 19px;
   }
 
+  #chat {
+    display: none;
+    flex-direction: column;
+  }
+
   #aiArea {
-    max-height: 38dvh;
+    max-height: 30dvh;
   }
 
   #messages {
-    min-height: 100px;
+    flex: 1 1 0;
+    min-height: 120px;
+    padding: 14px;
   }
 
 }
@@ -732,6 +769,7 @@ select:focus-visible {
   .app {
     width: 100%;
     max-width: 100%;
+    height: 100vh;
     height: 100dvh;
     min-height: 0;
     border-radius: 0;
@@ -750,20 +788,30 @@ select:focus-visible {
     font-size: 12px;
   }
 
+  #chat {
+    display: none;
+    flex-direction: column;
+    min-height: 0;
+  }
+
   #messages {
-    min-height: 80px;
-    padding: 9px;
+    flex: 1 1 0 !important;
+    min-height: 0;
+    padding: 12px;
   }
 
   .msg {
-    max-width: 92%;
-    padding: 10px 12px;
-    font-size: 13px;
+    max-width: 94%;
+    padding: 12px 14px;
+    font-size: 14px;
   }
 
   #aiArea {
-    max-height: 40dvh;
+    flex: 0 1 auto;
+    max-height: 27dvh;
+    min-height: 0;
     padding: 9px !important;
+    overflow-y: auto;
   }
 
   #aiArea h3 {
@@ -775,18 +823,25 @@ select:focus-visible {
   }
 
   #sendArea {
+    flex-shrink: 0;
     gap: 6px;
     padding: 8px;
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    padding-bottom: max(
+      8px,
+      env(safe-area-inset-bottom)
+    );
   }
 
   #sendArea input {
-    height: 44px;
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+    height: 46px;
   }
 
   #sendArea button {
     flex: 0 0 65px;
-    height: 44px;
+    height: 46px;
   }
 
   #aiTranslateText {
@@ -825,6 +880,10 @@ select:focus-visible {
     font-size: 11px;
   }
 
+  #sendArea button {
+    flex-basis: 60px;
+  }
+
 }
 
 /* =========================================
@@ -839,11 +898,15 @@ select:focus-visible {
   }
 
   #aiArea {
-    max-height: 32dvh;
+    max-height: 25dvh;
   }
 
   #messages {
-    min-height: 70px;
+    min-height: 0;
+  }
+
+  #aiConversation {
+    max-height: 130px;
   }
 
 }
@@ -856,17 +919,17 @@ select:focus-visible {
 and (orientation: landscape) {
 
   #aiArea {
-    max-height: 30dvh;
+    max-height: 22dvh;
   }
 
   #messages {
-    min-height: 70px;
+    min-height: 0;
   }
 
 }
 
 /* =========================================
-   24. 모션 접근성
+   24. 접근성
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
@@ -878,104 +941,10 @@ and (orientation: landscape) {
     transition: none !important;
   }
 
-}      
-
-
-/* =========================================
-   채팅 대화창 확대 최종 보정
-========================================= */
-
-/* PC 화면 */
-@media (min-width: 769px) {
-
-  #chat {
-    grid-template-columns: minmax(0, 1fr) 300px !important;
-    grid-template-rows:
-      auto auto auto minmax(0, 1fr) auto auto !important;
-  }
-
-  #messages {
-    min-height: 300px !important;
-    padding: 22px !important;
-    font-size: 16px;
-  }
-
-  .msg {
-    max-width: 90%;
-    padding: 15px 18px;
-    font-size: 15px;
-  }
-
-  #historyInfo {
-    font-size: 13px;
-    padding: 12px;
-  }
-
-  #sendArea {
-    padding: 15px;
-  }
-
-  #sendArea input {
-    height: 52px;
-    font-size: 16px;
-  }
-
-  #sendArea button {
-    flex-basis: 90px;
-    height: 52px;
-    font-size: 15px;
-  }
-
 }
 
-/* 대형 PC */
-@media (min-width: 1200px) {
-
-  #chat {
-    grid-template-columns: minmax(0, 1fr) 320px !important;
-  }
-
-  #messages {
-    padding: 25px !important;
-  }
-
-}
-
-/* 모바일 */
-@media (max-width: 768px) {
-
-  #messages {
-    flex: 1 1 0 !important;
-    min-height: 150px !important;
-    padding: 14px !important;
-  }
-
-  .msg {
-    max-width: 92%;
-    padding: 12px 14px;
-    font-size: 14px;
-  }
-
-  #aiArea {
-    max-height: 30dvh !important;
-  }
-
-}
-
-/* 화면 높이가 낮은 기기 */
-@media (max-height: 650px) {
-
-  #messages {
-    min-height: 120px !important;
-  }
-
-  #aiArea {
-    max-height: 25dvh !important;
-  }
-
-}
-      
 </style>
+
 </head>
 
 <body>
