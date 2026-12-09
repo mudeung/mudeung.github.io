@@ -76,6 +76,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* 인증 전 화면 숨김 */
+
+body:not(.password-verified):not(.link-expired)
+> :not(#passwordPanel):not(#expiredPanel) {
+  visibility: hidden;
+}
+      
 /* =========================================
    2. 메인 앱
 ========================================= */
