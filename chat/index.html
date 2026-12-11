@@ -337,7 +337,19 @@ button:disabled {
   color: #667085;
   font-size: 11px;
 }
-      
+
+.message-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg button {
+  cursor: pointer;
+}
+
+.msg button:hover {
+  opacity: 0.85;
+}      
 </style>
 </head>
 
@@ -535,19 +547,25 @@ import {
 }
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
+
 import {
   getDatabase,
   ref,
   push,
   set,
+  update,
+  remove,
   onValue,
   onChildAdded,
+  onChildChanged,
+  onChildRemoved,
   query,
   limitToLast,
   onDisconnect,
   serverTimestamp
 }
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
 
 import {
   getMessaging,
@@ -953,9 +971,168 @@ function listenOnlineUsers() {
 }
 
 // ===================================
-// 5. 최근 대화 기록 100개 불러오기
+// 5. 최근 대화 기록 및 수정·삭제
 // ===================================
 
+const messageElements = new Map();
+
+function renderMessage(snapshot) {
+
+  const data = snapshot.val();
+  if (!data) return;
+
+  const messageId = snapshot.key;
+
+  // 기존 메시지가 있으면 제거
+  const oldElement = messageElements.get(messageId);
+
+  if (oldElement) {
+    oldElement.remove();
+  }
+
+  const box = document.createElement("div");
+
+  box.className =
+    "msg" + (data.uid === user.uid ? " mine" : "");
+
+  const name = document.createElement("div");
+  name.className = "nick";
+  name.textContent = data.nickname || "사용자";
+
+  const content = document.createElement("div");
+  content.className = "message-content";
+  content.textContent = data.text || "";
+
+  const time = document.createElement("div");
+  time.className = "time";
+
+  time.textContent = data.time
+    ? new Date(data.time).toLocaleTimeString("ko-KR", {
+        hour: "2-digit",
+        minute: "2-digit"
+      })
+    : "";
+
+  box.append(name, content, time);
+
+  // 본인이 등록한 메시지만 수정·삭제 버튼 표시
+  if (data.uid === user.uid) {
+
+    const actions = document.createElement("div");
+
+    actions.style.cssText =
+      "display:flex;gap:6px;margin-top:9px;";
+
+    const editBtn = document.createElement("button");
+
+    editBtn.textContent = "수정";
+
+    editBtn.style.cssText = `
+      padding:5px 12px;
+      font-size:12px;
+      background:#2463d9;
+      border-radius:7px;
+    `;
+
+    editBtn.onclick = async () => {
+
+      const newText = prompt(
+        "수정할 메시지를 입력하세요.",
+        data.text
+      );
+
+      if (newText === null) return;
+
+      const editedText = newText.trim();
+
+      if (!editedText) {
+        alert("메시지를 입력하세요.");
+        return;
+      }
+
+      if (editedText.length > 500) {
+        alert("메시지는 500자 이하로 입력하세요.");
+        return;
+      }
+
+      editBtn.disabled = true;
+
+      try {
+
+        await update(
+          ref(db, "publicChat/messages/" + messageId),
+          {
+            text: editedText,
+            editedAt: Date.now()
+          }
+        );
+
+      } catch(error) {
+
+        console.error("메시지 수정 실패:", error);
+
+        alert("메시지 수정에 실패했습니다.");
+
+      } finally {
+
+        editBtn.disabled = false;
+
+      }
+
+    };
+
+    const deleteBtn = document.createElement("button");
+
+    deleteBtn.textContent = "삭제";
+
+    deleteBtn.style.cssText = `
+      padding:5px 12px;
+      font-size:12px;
+      background:#dc3545;
+      border-radius:7px;
+    `;
+
+    deleteBtn.onclick = async () => {
+
+      if (!confirm("이 메시지를 삭제하시겠습니까?")) {
+        return;
+      }
+
+      deleteBtn.disabled = true;
+
+      try {
+
+        await remove(
+          ref(db, "publicChat/messages/" + messageId)
+        );
+
+      } catch(error) {
+
+        console.error("메시지 삭제 실패:", error);
+
+        alert("메시지 삭제에 실패했습니다.");
+
+      } finally {
+
+        deleteBtn.disabled = false;
+
+      }
+
+    };
+
+    actions.append(editBtn, deleteBtn);
+
+    box.appendChild(actions);
+
+  }
+
+  messagesBox.appendChild(box);
+
+  messageElements.set(messageId, box);
+
+}
+
+// 메시지 최초 등록 및 실시간 추가
 function listenMessages() {
 
   const messageQuery = query(
@@ -965,9 +1142,38 @@ function listenMessages() {
 
   onChildAdded(messageQuery, snapshot => {
 
-    const data = snapshot.val();
+    renderMessage(snapshot);
 
-    if (!data) return;
+    messagesBox.scrollTop =
+      messagesBox.scrollHeight;
+
+  });
+
+  // 다른 사용자의 메시지 수정도 실시간 반영
+  onChildChanged(messageQuery, snapshot => {
+
+    renderMessage(snapshot);
+
+  });
+
+  // 다른 사용자의 메시지 삭제도 실시간 반영
+  onChildRemoved(messageQuery, snapshot => {
+
+    const messageId = snapshot.key;
+
+    const element = messageElements.get(messageId);
+
+    if (element) {
+      element.remove();
+      messageElements.delete(messageId);
+    }
+
+  });
+
+  $("historyInfo").textContent =
+    "최근 대화 기록 최대 100개를 표시합니다.";
+
+}
     
 // ===================================
 // 새 메시지 브라우저 알림
