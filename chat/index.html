@@ -1119,7 +1119,41 @@ select:focus-visible {
 
 .msg button:hover {
   opacity: 0.85;
-}      
+}  
+
+
+/* 메시지 수정 및 삭제 버튼 */
+
+.message-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.message-actions button {
+  min-height: 30px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+.message-edit-btn {
+  background: #64748b;
+}
+
+.message-delete-btn {
+  background: #dc4545;
+}
+
+.message-edit-btn:hover {
+  background: #475569;
+}
+
+.message-delete-btn:hover {
+  background: #b91c1c;
+}
+      
 </style>
 
 </head>
@@ -2135,15 +2169,15 @@ function renderMessage(snapshot) {
 
   let element = messageElements.get(messageId);
 
-  // 기존 메시지가 있으면 업데이트
   if (element) {
     element.remove();
   }
 
   element = document.createElement("div");
 
-  element.className =
-    "msg" + (data.uid === user?.uid ? " mine" : "");
+  const isMine = data.uid === user?.uid;
+
+  element.className = "msg" + (isMine ? " mine" : "");
 
   const nick = document.createElement("div");
   nick.className = "nick";
@@ -2156,11 +2190,121 @@ function renderMessage(snapshot) {
   const time = document.createElement("div");
   time.className = "time";
 
-  time.textContent = data.time
-    ? new Date(data.time).toLocaleString("ko-KR")
-    : "시간 확인 중";
+  time.textContent =
+    (data.time
+      ? new Date(data.time).toLocaleString("ko-KR")
+      : "시간 확인 중") +
+    (data.editedAt ? " · 수정됨" : "");
 
   element.append(nick, content, time);
+
+  // 본인 메시지에만 수정 / 삭제 버튼 표시
+  if (isMine) {
+
+    const actions = document.createElement("div");
+
+    actions.style.display = "flex";
+    actions.style.justifyContent = "flex-end";
+    actions.style.gap = "6px";
+    actions.style.marginTop = "9px";
+
+    const editBtn = document.createElement("button");
+
+    editBtn.textContent = "✏️ 수정";
+    editBtn.style.minHeight = "30px";
+    editBtn.style.padding = "5px 10px";
+    editBtn.style.fontSize = "11px";
+    editBtn.style.background = "#64748b";
+
+    editBtn.onclick = async () => {
+
+      if (data.uid !== user?.uid) return;
+
+      const newText = prompt(
+        "메시지를 수정하세요.",
+        data.text
+      );
+
+      if (newText === null) return;
+
+      const updatedText = newText.trim();
+
+      if (!updatedText) {
+        alert("메시지 내용을 입력하세요.");
+        return;
+      }
+
+      if (updatedText.length > 500) {
+        alert("메시지는 500자 이하로 입력하세요.");
+        return;
+      }
+
+      try {
+
+        editBtn.disabled = true;
+
+        await update(
+          ref(db, "publicChat/messages/" + messageId),
+          {
+            text: updatedText,
+            editedAt: Date.now()
+          }
+        );
+
+      } catch (error) {
+
+        console.error("메시지 수정 실패:", error);
+        alert("메시지 수정에 실패했습니다.");
+
+      } finally {
+
+        editBtn.disabled = false;
+
+      }
+
+    };
+
+    const deleteBtn = document.createElement("button");
+
+    deleteBtn.textContent = "🗑 삭제";
+    deleteBtn.style.minHeight = "30px";
+    deleteBtn.style.padding = "5px 10px";
+    deleteBtn.style.fontSize = "11px";
+    deleteBtn.style.background = "#dc4545";
+
+    deleteBtn.onclick = async () => {
+
+      if (data.uid !== user?.uid) return;
+
+      if (!confirm("이 메시지를 삭제하시겠습니까?")) {
+        return;
+      }
+
+      try {
+
+        deleteBtn.disabled = true;
+
+        await remove(
+          ref(db, "publicChat/messages/" + messageId)
+        );
+
+      } catch (error) {
+
+        console.error("메시지 삭제 실패:", error);
+        alert("메시지 삭제에 실패했습니다.");
+
+      } finally {
+
+        deleteBtn.disabled = false;
+
+      }
+
+    };
+
+    actions.append(editBtn, deleteBtn);
+    element.appendChild(actions);
+
+  }
 
   messagesBox.appendChild(element);
 
@@ -2168,111 +2312,10 @@ function renderMessage(snapshot) {
 
   // 위험 메시지 분석
   if (!element.dataset.analyzed) {
+
     element.dataset.analyzed = "true";
 
     analyzeIncomingMessage(data);
-  }
-}
-
-      
-function listenMessages() {
-
-  if (messageListenersStarted) return;
-
-  messageListenersStarted = true;
-
-  const messageQuery = query(
-    ref(db, "publicChat/messages"),
-    limitToLast(100)
-  );
-
-  try {
-
-    const addedUnsubscribe = onChildAdded(
-      messageQuery,
-      snapshot => {
-
-        renderMessage(snapshot);
-
-        messagesBox.scrollTop =
-          messagesBox.scrollHeight;
-
-      },
-      error => {
-
-        console.error(
-          "메시지 수신 오류:",
-          error
-        );
-
-        $("notice").textContent =
-          "메시지 수신 연결에 문제가 있습니다.";
-
-      }
-    );
-
-    const changedUnsubscribe = onChildChanged(
-      messageQuery,
-      snapshot => {
-
-        renderMessage(snapshot);
-
-      },
-      error => {
-
-        console.error(
-          "메시지 수정 수신 오류:",
-          error
-        );
-
-      }
-    );
-
-    const removedUnsubscribe = onChildRemoved(
-      messageQuery,
-      snapshot => {
-
-        const messageId = snapshot.key;
-
-        const element =
-          messageElements.get(messageId);
-
-        if (element) {
-          element.remove();
-          messageElements.delete(messageId);
-        }
-
-      },
-      error => {
-
-        console.error(
-          "메시지 삭제 수신 오류:",
-          error
-        );
-
-      }
-    );
-
-    messageListeners = [
-      addedUnsubscribe,
-      changedUnsubscribe,
-      removedUnsubscribe
-    ];
-
-    $("historyInfo").textContent =
-      "최근 대화 기록 최대 100개를 표시합니다.";
-
-  } catch (error) {
-
-    messageListenersStarted = false;
-
-    console.error(
-      "메시지 리스너 초기화 실패:",
-      error
-    );
-
-    $("notice").textContent =
-      "메시지 수신 초기화에 실패했습니다.";
 
   }
 
