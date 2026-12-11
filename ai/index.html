@@ -1834,7 +1834,6 @@ if (
 // ===================================
 
 let presenceStarted = false;
-let presenceConnectedUnsubscribe = null;
 
 function startPresence() {
 
@@ -1842,37 +1841,34 @@ function startPresence() {
 
   presenceStarted = true;
 
+  const currentUser = user;
+
   presenceRef = ref(
     db,
     "publicChat/presence/" +
-    user.uid + "_" + tabId
+    currentUser.uid + "_" + tabId
   );
 
-  const connectedRef = ref(
-    db,
-    ".info/connected"
-  );
+  const connectedRef = ref(db, ".info/connected");
 
-  presenceConnectedUnsubscribe = onValue(
+  onValue(
     connectedRef,
     async snapshot => {
 
       if (snapshot.val() !== true) {
-
         $("notice").textContent =
-          "Firebase 연결을 확인하고 있습니다.";
-
+          "Firebase 서버 연결 대기 중...";
         return;
       }
 
       try {
 
-        // 연결이 복구될 때마다 해제 예약
+        // 연결 종료 시 접속 정보 자동 삭제 예약
         await onDisconnect(presenceRef).remove();
 
-        // 접속 정보 등록
+        // 접속자 정보 등록
         await set(presenceRef, {
-          uid: user.uid,
+          uid: currentUser.uid,
           nickname: nickname,
           joinedAt: serverTimestamp()
         });
@@ -1880,7 +1876,8 @@ function startPresence() {
         $("notice").textContent = "";
 
         console.log(
-          "Firebase 접속 상태 등록 완료"
+          "접속 상태 등록 성공:",
+          currentUser.uid
         );
 
       } catch (error) {
@@ -1896,6 +1893,7 @@ function startPresence() {
       }
 
     },
+
     error => {
 
       console.error(
@@ -1904,7 +1902,7 @@ function startPresence() {
       );
 
       $("notice").textContent =
-        "Firebase 연결을 확인할 수 없습니다.";
+        "Firebase 연결 감시 실패: " + error.message;
 
     }
   );
