@@ -1907,8 +1907,12 @@ function renderMessage(snapshot) {
   const oldElement = messageElements.get(messageId);
 
   if (oldElement) {
-    oldElement.remove();
-  }
+  oldElement.replaceWith(box);
+} else {
+  messagesBox.appendChild(box);
+}
+
+messageElements.set(messageId, box);
 
   const box = document.createElement("div");
 
