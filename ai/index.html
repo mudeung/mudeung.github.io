@@ -1843,53 +1843,74 @@ function startPresence() {
 
   const currentUser = user;
 
-  presenceRef = ref(
-    db,
+  const presencePath =
     "publicChat/presence/" +
-    currentUser.uid + "_" + tabId
-  );
+    currentUser.uid + "_" + tabId;
+
+  presenceRef = ref(db, presencePath);
 
   const connectedRef = ref(db, ".info/connected");
 
   onValue(
     connectedRef,
+
     async snapshot => {
 
       if (snapshot.val() !== true) {
-        $("notice").textContent =
-          "Firebase 서버 연결 대기 중...";
+
+        console.log("Firebase 연결 대기 중");
+
         return;
       }
 
+      console.log("Firebase 연결 성공");
+      console.log("인증 UID:", currentUser.uid);
+      console.log("접속 경로:", presencePath);
+
+      // 1단계: onDisconnect 권한 확인
       try {
 
-        // 연결 종료 시 접속 정보 자동 삭제 예약
         await onDisconnect(presenceRef).remove();
 
-        // 접속자 정보 등록
+        console.log("1단계 성공: onDisconnect 등록");
+
+      } catch (error) {
+
+        console.error(
+          "1단계 실패: onDisconnect 등록 오류",
+          error
+        );
+
+        $("notice").textContent =
+          "접속 해제 예약 실패: " + error.message;
+
+        return;
+      }
+
+      // 2단계: 실제 접속 정보 등록
+      try {
+
         await set(presenceRef, {
           uid: currentUser.uid,
           nickname: nickname,
           joinedAt: serverTimestamp()
         });
 
-        $("notice").textContent = "";
+        console.log("2단계 성공: 접속 정보 등록");
 
-        console.log(
-          "접속 상태 등록 성공:",
-          currentUser.uid
-        );
+        $("notice").textContent = "";
 
       } catch (error) {
 
         console.error(
-          "접속 상태 등록 실패:",
+          "2단계 실패: 접속 정보 등록 오류",
           error
         );
 
         $("notice").textContent =
-          "접속 상태 연결 오류: " + error.message;
+          "접속 정보 등록 실패: " + error.message;
 
+        return;
       }
 
     },
@@ -1900,9 +1921,6 @@ function startPresence() {
         "Firebase 연결 감시 오류:",
         error
       );
-
-      $("notice").textContent =
-        "Firebase 연결 감시 실패: " + error.message;
 
     }
   );
