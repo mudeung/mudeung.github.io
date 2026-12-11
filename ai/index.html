@@ -1833,6 +1833,7 @@ if (
 // 4. Firebase 접속 상태 안정화
 // ===================================
 
+
 let presenceStarted = false;
 
 function startPresence() {
@@ -1851,86 +1852,47 @@ function startPresence() {
 
   const connectedRef = ref(db, ".info/connected");
 
-  onValue(
-    connectedRef,
+  onValue(connectedRef, async snapshot => {
 
-    async snapshot => {
+    if (snapshot.val() !== true) return;
 
-      if (snapshot.val() !== true) {
+    try {
 
-        console.log("Firebase 연결 대기 중");
+      // 접속 종료 시 자동 삭제 예약
+      await onDisconnect(presenceRef).remove();
 
-        return;
-      }
+      // 접속 정보 등록
+      await set(presenceRef, {
+        uid: currentUser.uid,
+        nickname: nickname,
+        joinedAt: Date.now()
+      });
 
-      console.log("Firebase 연결 성공");
-      console.log("인증 UID:", currentUser.uid);
-      console.log("접속 경로:", presencePath);
+      $("notice").textContent = "";
 
-      // 1단계: onDisconnect 권한 확인
-      try {
+      console.log("접속 상태 등록 성공");
 
-        await onDisconnect(presenceRef).remove();
+    } catch (error) {
 
-        console.log("1단계 성공: onDisconnect 등록");
+      console.error("접속 상태 등록 실패:", error);
 
-      } catch (error) {
-
-        console.error(
-          "1단계 실패: onDisconnect 등록 오류",
-          error
-        );
-
-        $("notice").textContent =
-          "접속 해제 예약 실패: " + error.message;
-
-        return;
-      }
-
-      // 2단계: 실제 접속 정보 등록
-      try {
-
-        await set(presenceRef, {
-          uid: currentUser.uid,
-          nickname: nickname,
-          joinedAt: serverTimestamp()
-        });
-
-        console.log("2단계 성공: 접속 정보 등록");
-
-        $("notice").textContent = "";
-
-      } catch (error) {
-
-        console.error(
-          "2단계 실패: 접속 정보 등록 오류",
-          error
-        );
-
-        $("notice").textContent =
-          "접속 정보 등록 실패: " + error.message;
-
-        return;
-      }
-
-    },
-
-    error => {
-
-      console.error(
-        "Firebase 연결 감시 오류:",
-        error
-      );
+      $("notice").textContent =
+        "접속 상태 등록 실패: " + error.message;
 
     }
-  );
+
+  }, error => {
+
+    console.error("접속 감시 실패:", error);
+
+  });
 
 }
+
 
 // ===================================
 // 접속자 수 실시간 감시
 // ===================================
-
 
 function listenOnlineUsers() {
 
@@ -2001,7 +1963,6 @@ function listenOnlineUsers() {
 
 }
 
-
 // ===================================
 // 5. 실시간 메시지 수신 안정화
 // ===================================
@@ -2010,6 +1971,60 @@ let messageListenersStarted = false;
 let messageListeners = [];
 let messageElements = new Map();
 
+
+// ===================================
+// 메시지 화면 렌더링 함수
+// ===================================
+
+function renderMessage(snapshot) {
+
+  const messageId = snapshot.key;
+  const data = snapshot.val();
+
+  if (!data || !data.uid || !data.text) return;
+
+  let element = messageElements.get(messageId);
+
+  // 기존 메시지가 있으면 업데이트
+  if (element) {
+    element.remove();
+  }
+
+  element = document.createElement("div");
+
+  element.className =
+    "msg" + (data.uid === user?.uid ? " mine" : "");
+
+  const nick = document.createElement("div");
+  nick.className = "nick";
+  nick.textContent = data.nickname || "사용자";
+
+  const content = document.createElement("div");
+  content.className = "message-content";
+  content.textContent = data.text;
+
+  const time = document.createElement("div");
+  time.className = "time";
+
+  time.textContent = data.time
+    ? new Date(data.time).toLocaleString("ko-KR")
+    : "시간 확인 중";
+
+  element.append(nick, content, time);
+
+  messagesBox.appendChild(element);
+
+  messageElements.set(messageId, element);
+
+  // 위험 메시지 분석
+  if (!element.dataset.analyzed) {
+    element.dataset.analyzed = "true";
+
+    analyzeIncomingMessage(data);
+  }
+}
+
+      
 function listenMessages() {
 
   if (messageListenersStarted) return;
