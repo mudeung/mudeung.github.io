@@ -1912,6 +1912,7 @@ function startPresence() {
 // 접속자 수 실시간 감시
 // ===================================
 
+
 function listenOnlineUsers() {
 
   const presenceList = ref(db, "publicChat/presence");
@@ -1920,38 +1921,79 @@ function listenOnlineUsers() {
   const panel = $("onlineUsersPanel");
   const list = $("onlineUsersList");
 
-  // 접속자 목록 열기 / 닫기
   toggle.onclick = () => {
-
     const isOpen = panel.style.display === "block";
-
     panel.style.display = isOpen ? "none" : "block";
-
   };
 
-  // 접속자 실시간 감시
   onValue(presenceList, snapshot => {
 
     const data = snapshot.val() || {};
 
-    const users = Object.values(data)
-  .flatMap(deviceList =>
-    Object.values(deviceList || {})
-  );
+    const users = [];
 
-    $("onlineCount").textContent = users.length;
+    // UID / DEVICE_ID 구조와 기존 단일 구조 모두 지원
+    Object.entries(data).forEach(([key, value]) => {
 
-    // 기존 목록 초기화
+      if (!value || typeof value !== "object") return;
+
+      // 새 구조: presence/UID/DEVICE_ID
+      if (!value.uid) {
+
+        Object.entries(value).forEach(([deviceId, device]) => {
+
+          if (
+            device &&
+            typeof device === "object" &&
+            device.uid &&
+            device.nickname
+          ) {
+            users.push({
+              uid: device.uid,
+              nickname: device.nickname,
+              deviceId
+            });
+          }
+
+        });
+
+      } else {
+
+        // 이전 구조: presence/UID_DEVICE_ID
+        if (value.uid && value.nickname) {
+          users.push({
+            uid: value.uid,
+            nickname: value.nickname,
+            deviceId: key
+          });
+        }
+
+      }
+
+    });
+
+    // UID와 기기 ID를 기준으로 중복 제거
+    const uniqueUsers = new Map();
+
+    users.forEach(item => {
+      uniqueUsers.set(
+        item.uid + "_" + item.deviceId,
+        item
+      );
+    });
+
+    const finalUsers = [...uniqueUsers.values()];
+
+    $("onlineCount").textContent = finalUsers.length;
+
     list.replaceChildren();
 
-    if (users.length === 0) {
-
+    if (finalUsers.length === 0) {
       list.textContent = "현재 접속자가 없습니다.";
-
       return;
     }
 
-    users.forEach(userData => {
+    finalUsers.forEach(userData => {
 
       const item = document.createElement("div");
       item.className = "online-user";
@@ -1959,14 +2001,12 @@ function listenOnlineUsers() {
       const name = document.createElement("div");
       name.className = "user-name";
 
-      name.textContent =
-        "● " + (userData.nickname || "사용자");
+      name.textContent = "● " + userData.nickname;
 
       const uid = document.createElement("div");
       uid.className = "user-id";
 
-      uid.textContent =
-        "ID: " + (userData.uid || "확인 불가");
+      uid.textContent = "ID: " + userData.uid;
 
       item.append(name, uid);
 
@@ -1979,6 +2019,8 @@ function listenOnlineUsers() {
     console.error("접속자 조회 실패:", error);
 
     $("onlineCount").textContent = "오류";
+
+    list.textContent = "접속자 목록을 불러오지 못했습니다.";
 
   });
 
