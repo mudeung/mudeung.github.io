@@ -1828,13 +1828,12 @@ if (
   }
 };
 
-
 // ===================================
 // 4. Firebase 접속 상태 안정화
 // ===================================
 
-
 let presenceStarted = false;
+let connectedListenerStarted = false;
 
 function startPresence() {
 
@@ -1852,29 +1851,42 @@ function startPresence() {
 
   const connectedRef = ref(db, ".info/connected");
 
+  if (connectedListenerStarted) return;
+
+  connectedListenerStarted = true;
+
   onValue(connectedRef, async snapshot => {
 
-    if (snapshot.val() !== true) return;
+    if (snapshot.val() !== true) {
+      console.log("Firebase 연결 대기 중");
+      return;
+    }
+
+    console.log("Firebase 연결 확인");
+    console.log("현재 UID:", currentUser.uid);
+    console.log("등록 경로:", presencePath);
 
     try {
 
-      // 접속 종료 시 자동 삭제 예약
+      // 1. 접속 종료 시 자동 삭제 예약
       await onDisconnect(presenceRef).remove();
 
-      // 접속 정보 등록
+      console.log("onDisconnect 등록 성공");
+
+      // 2. 접속 정보 등록
       await set(presenceRef, {
         uid: currentUser.uid,
         nickname: nickname,
         joinedAt: Date.now()
       });
 
-      $("notice").textContent = "";
-
       console.log("접속 상태 등록 성공");
+
+      $("notice").textContent = "";
 
     } catch (error) {
 
-      console.error("접속 상태 등록 실패:", error);
+      console.error("접속 상태 등록 오류:", error);
 
       $("notice").textContent =
         "접속 상태 등록 실패: " + error.message;
@@ -1883,12 +1895,14 @@ function startPresence() {
 
   }, error => {
 
-    console.error("접속 감시 실패:", error);
+    console.error("연결 감시 오류:", error);
+
+    $("notice").textContent =
+      "Firebase 연결 오류: " + error.message;
 
   });
 
 }
-
 
 // ===================================
 // 접속자 수 실시간 감시
