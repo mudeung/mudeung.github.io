@@ -1770,6 +1770,63 @@ async function enablePush() {
 }
 
 $("pushBtn").onclick = enablePush;
+
+// ===================================
+// 동일 닉네임 중복 입장 방지
+// ===================================
+
+async function isNicknameDuplicate(name) {
+
+  const presenceList = ref(db, "publicChat/presence");
+
+  const snapshot = await new Promise((resolve, reject) => {
+    onValue(
+      presenceList,
+      resolve,
+      reject,
+      { onlyOnce: true }
+    );
+  });
+
+  const data = snapshot.val() || {};
+
+  const normalizedName = name.trim().toLowerCase();
+
+  for (const [key, value] of Object.entries(data)) {
+
+    if (!value || typeof value !== "object") continue;
+
+    // 새 구조: UID / DEVICE_ID
+    if (!value.uid) {
+
+      for (const device of Object.values(value)) {
+
+        if (
+          device &&
+          device.nickname &&
+          device.nickname.trim().toLowerCase() === normalizedName
+        ) {
+          return true;
+        }
+
+      }
+
+    } else {
+
+      // 기존 구조
+      if (
+        value.nickname &&
+        value.nickname.trim().toLowerCase() === normalizedName
+      ) {
+        return true;
+      }
+
+    }
+
+  }
+
+  return false;
+}
       
 // ===================================
 // 3. 입장
@@ -1784,48 +1841,69 @@ $("joinBtn").onclick = async () => {
     return;
   }
 
-  // 닉네임 1시간 저장
-  saveNickname(nickname);
-
   $("joinBtn").disabled = true;
-  $("loginNotice").textContent = "접속 중입니다...";
+  $("loginNotice").textContent = "닉네임 중복 확인 중...";
 
   try {
 
+    // 동일 닉네임 확인
+    const duplicate = await isNicknameDuplicate(nickname);
+
+    if (duplicate) {
+
+      alert("이미 접속 중인 닉네임입니다.\n다른 닉네임을 사용하세요.");
+
+      $("loginNotice").textContent =
+        "이미 사용 중인 닉네임입니다.";
+
+      $("joinBtn").disabled = false;
+
+      return;
+    }
+
+    // 닉네임 저장
+    saveNickname(nickname);
+
+    $("loginNotice").textContent = "접속 중입니다...";
+
     const result = await signInAnonymously(auth);
+
     user = result.user;
 
     $("login").style.display = "none";
 
-$("chat").style.display =
-  window.innerWidth >= 769 ? "grid" : "flex";
+    $("chat").style.display =
+      window.innerWidth >= 769 ? "grid" : "flex";
 
     startPresence();
-listenOnlineUsers();
 
-// 채팅 입장 시각을 기록
-joinedAtForNotifications = Date.now();
+    listenOnlineUsers();
 
-listenMessages();
+    joinedAtForNotifications = Date.now();
 
-// 푸시 알림 자동 활성화 확인
-if (
-  "Notification" in window &&
-  Notification.permission === "granted"
-) {
-  enablePush();
-} else {
-  $("pushStatus").textContent =
-    "푸시 알림을 받으려면 알림을 활성화해 주세요.";
-}
-        
+    listenMessages();
+
+    if (
+      "Notification" in window &&
+      Notification.permission === "granted"
+    ) {
+      enablePush();
+    } else {
+
+      $("pushStatus").textContent =
+        "푸시 알림을 받으려면 알림을 활성화해 주세요.";
+
+    }
+
   } catch(error) {
 
     $("loginNotice").textContent =
       "접속 오류: " + error.message;
 
     $("joinBtn").disabled = false;
+
   }
+
 };
 
 // ===================================
@@ -1975,15 +2053,18 @@ function listenOnlineUsers() {
     // UID와 기기 ID를 기준으로 중복 제거
     
 // 동일 Firebase UID는 한 명으로 통합
+// 동일 닉네임 중복 제거
 const uniqueUsers = new Map();
 
 users.forEach(item => {
 
-  if (!item.uid) return;
+  if (!item.nickname) return;
 
-  // 동일 UID가 여러 번 나오면 한 번만 저장
-  if (!uniqueUsers.has(item.uid)) {
-    uniqueUsers.set(item.uid, item);
+  const nicknameKey =
+    item.nickname.trim().toLowerCase();
+
+  if (!uniqueUsers.has(nicknameKey)) {
+    uniqueUsers.set(nicknameKey, item);
   }
 
 });
