@@ -1973,16 +1973,22 @@ function listenOnlineUsers() {
     });
 
     // UID와 기기 ID를 기준으로 중복 제거
-    const uniqueUsers = new Map();
+    
+// 동일 Firebase UID는 한 명으로 통합
+const uniqueUsers = new Map();
 
-    users.forEach(item => {
-      uniqueUsers.set(
-        item.uid + "_" + item.deviceId,
-        item
-      );
-    });
+users.forEach(item => {
 
-    const finalUsers = [...uniqueUsers.values()];
+  if (!item.uid) return;
+
+  // 동일 UID가 여러 번 나오면 한 번만 저장
+  if (!uniqueUsers.has(item.uid)) {
+    uniqueUsers.set(item.uid, item);
+  }
+
+});
+
+const finalUsers = [...uniqueUsers.values()];
 
     $("onlineCount").textContent = finalUsers.length;
 
