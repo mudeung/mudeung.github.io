@@ -1568,30 +1568,35 @@ const sendBtn = $("sendBtn");
 // 현재 브라우저 탭마다 별도의 접속 식별자
 const tabId = crypto.randomUUID();
 
+// ===================================
+// FCM 토큰 관리 및 중복 초기화 방지
+// ===================================
+
+async function makeTokenKey(token) {
+  const data = new TextEncoder().encode(token);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+
+  return Array.from(new Uint8Array(hash))
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 const WORKER_URL =
   "https://mudeung-chat-push.mudeungrescue.workers.dev/";
 
+
+// ===================================
+// FCM 푸시 알림 안정화
+// ===================================
+
 let messagingInstance = null;
 let foregroundListenerStarted = false;
+let pushRegistration = null;
+let pushInitializing = false;
+let foregroundUnsubscribe = null;
 
-// 기기별 토큰 식별키 생성
-async function makeTokenKey(token) {
-  const data = new TextEncoder().encode(token);
-
-  const hash = await crypto.subtle.digest(
-    "SHA-256",
-    data
-  );
-
-  return "device_" +
-    Array.from(new Uint8Array(hash))
-      .map(b => b.toString(16).padStart(2, "0"))
-      .join("");
-}
-
-// 푸시 알림 활성화
 async function enablePush() {
+
   const pushBtn = $("pushBtn");
   const pushStatus = $("pushStatus");
 
@@ -1600,39 +1605,61 @@ async function enablePush() {
     return;
   }
 
+  if (pushInitializing) return;
+
+  pushInitializing = true;
   pushBtn.disabled = true;
   pushStatus.textContent = "푸시 알림 준비 중...";
 
   try {
-    if (!("Notification" in window) ||
-        !("serviceWorker" in navigator)) {
-      throw new Error("이 브라우저는 웹 푸시를 지원하지 않습니다.");
+
+    if (
+      !("Notification" in window) ||
+      !("serviceWorker" in navigator)
+    ) {
+      throw new Error(
+        "이 브라우저는 웹 푸시를 지원하지 않습니다."
+      );
     }
 
     if (!(await isSupported())) {
-      throw new Error("FCM을 지원하지 않는 브라우저입니다.");
+      throw new Error(
+        "FCM을 지원하지 않는 브라우저입니다."
+      );
     }
 
     let permission = Notification.permission;
 
     if (permission === "default") {
-      permission = await Notification.requestPermission();
+      permission =
+        await Notification.requestPermission();
     }
 
     if (permission !== "granted") {
-      throw new Error("브라우저 알림 권한을 허용해 주세요.");
+      throw new Error(
+        "브라우저 알림 권한을 허용해 주세요."
+      );
     }
 
-    const registration =
+    // 서비스 워커 등록
+    pushRegistration =
       await navigator.serviceWorker.register(
         "/chat/firebase-messaging-sw.js",
         { scope: "/chat/" }
       );
 
-    await navigator.serviceWorker.ready;
+    const registration =
+      await navigator.serviceWorker.ready;
+
+    if (!registration.active) {
+      throw new Error(
+        "서비스 워커가 아직 활성화되지 않았습니다."
+      );
+    }
 
     messagingInstance = getMessaging(app);
 
+    // FCM 토큰 발급
     const token = await getToken(
       messagingInstance,
       {
@@ -1642,11 +1669,14 @@ async function enablePush() {
     );
 
     if (!token) {
-      throw new Error("FCM 토큰 발급 실패");
+      throw new Error(
+        "FCM 토큰 발급에 실패했습니다."
+      );
     }
 
     const tokenKey = await makeTokenKey(token);
 
+    // 토큰 등록
     await set(
       ref(
         db,
@@ -1655,30 +1685,62 @@ async function enablePush() {
       ),
       {
         token: token,
-        updatedAt: Date.now(),
+        updatedAt: serverTimestamp(),
         platform: navigator.userAgent.slice(0, 200)
       }
     );
 
+    // 포그라운드 리스너 중복 방지
     if (!foregroundListenerStarted) {
-      onMessage(messagingInstance, payload => {
-        console.log("FCM 수신:", payload);
 
-        if (
-          document.hidden &&
-          Notification.permission === "granted"
-        ) {
-          new Notification(
-            payload.notification?.title ||
-            "💬 무등산 산악구조 채팅",
-            {
-              body: payload.notification?.body ||
-                    "새 메시지가 도착했습니다.",
-              icon: "/chat/icon-192.png"
-            }
+      foregroundUnsubscribe =
+        onMessage(messagingInstance, async payload => {
+
+          console.log(
+            "FCM 포그라운드 수신:",
+            payload
           );
-        }
-      });
+
+          // 화면이 보이면 자체 알림 생략
+          if (!document.hidden) return;
+
+          if (
+            Notification.permission !== "granted"
+          ) return;
+
+          try {
+
+            const title =
+              payload.notification?.title ||
+              "💬 무등산 산악구조 채팅";
+
+            const body =
+              payload.notification?.body ||
+              "새 메시지가 도착했습니다.";
+
+            const messageId =
+              payload.data?.messageId ||
+              "mudeung-chat";
+
+            await registration.showNotification(
+              title,
+              {
+                body: body,
+                icon: "/chat/icon-192.png",
+                tag: messageId
+              }
+            );
+
+          } catch (error) {
+
+            console.error(
+              "브라우저 알림 표시 실패:",
+              error
+            );
+
+          }
+
+        });
 
       foregroundListenerStarted = true;
     }
@@ -1686,16 +1748,25 @@ async function enablePush() {
     pushStatus.textContent =
       "푸시 알림이 활성화되었습니다.";
 
-    pushBtn.textContent = "🔔 푸시 알림 활성화됨";
+    pushBtn.textContent =
+      "🔔 푸시 알림 활성화됨";
+
+    console.log("FCM 초기화 완료");
 
   } catch (error) {
+
     console.error("푸시 설정 오류:", error);
 
     pushStatus.textContent =
       "푸시 설정 실패: " + error.message;
 
+  } finally {
+
+    pushInitializing = false;
     pushBtn.disabled = false;
+
   }
+
 }
 
 $("pushBtn").onclick = enablePush;
@@ -1757,62 +1828,86 @@ if (
   }
 };
 
+
 // ===================================
-// 4. 접속자 수 실시간 표시 (수정 버전)
+// 4. Firebase 접속 상태 안정화
 // ===================================
 
+let presenceStarted = false;
+let presenceConnectedUnsubscribe = null;
 
 function startPresence() {
 
+  if (presenceStarted || !user) return;
+
+  presenceStarted = true;
+
   presenceRef = ref(
     db,
-    "publicChat/presence/" + user.uid + "_" + tabId
+    "publicChat/presence/" +
+    user.uid + "_" + tabId
   );
 
-  const connectedRef = ref(db, ".info/connected");
+  const connectedRef = ref(
+    db,
+    ".info/connected"
+  );
 
-  onValue(connectedRef, async snapshot => {
+  presenceConnectedUnsubscribe = onValue(
+    connectedRef,
+    async snapshot => {
 
-    if (snapshot.val() !== true) return;
+      if (snapshot.val() !== true) {
 
-    console.log("Firebase 연결 성공!");
+        $("notice").textContent =
+          "Firebase 연결을 확인하고 있습니다.";
 
-    // 1단계: 접속자 등록
-    try {
+        return;
+      }
 
-      await set(presenceRef, {
-        uid: user.uid,
-        nickname: nickname,
-        joinedAt: serverTimestamp()
-      });
+      try {
 
-      console.log("1단계 성공: 접속자 등록");
+        // 연결이 복구될 때마다 해제 예약
+        await onDisconnect(presenceRef).remove();
 
-    } catch(error) {
+        // 접속 정보 등록
+        await set(presenceRef, {
+          uid: user.uid,
+          nickname: nickname,
+          joinedAt: serverTimestamp()
+        });
 
-      console.error("1단계 실패: 접속자 등록", error);
+        $("notice").textContent = "";
+
+        console.log(
+          "Firebase 접속 상태 등록 완료"
+        );
+
+      } catch (error) {
+
+        console.error(
+          "접속 상태 등록 실패:",
+          error
+        );
+
+        $("notice").textContent =
+          "접속 상태 연결 오류: " + error.message;
+
+      }
+
+    },
+    error => {
+
+      console.error(
+        "Firebase 연결 감시 오류:",
+        error
+      );
+
       $("notice").textContent =
-        "접속자 등록 실패: " + error.code;
-      return;
+        "Firebase 연결을 확인할 수 없습니다.";
 
     }
-
-    // 2단계: 연결 종료 시 자동 삭제 예약
-    try {
-
-      await onDisconnect(presenceRef).remove();
-
-      console.log("2단계 성공: 자동 삭제 예약");
-
-    } catch(error) {
-
-      console.error("2단계 실패: 자동 삭제 예약", error);
-      $("notice").textContent =
-        "자동 삭제 예약 실패: " + error.code;
-
-    }
-
-  });
+  );
 
 }
 
@@ -1890,252 +1985,115 @@ function listenOnlineUsers() {
 
 }
 
+
 // ===================================
-// 5. 최근 대화 기록 및 수정·삭제
+// 5. 실시간 메시지 수신 안정화
 // ===================================
 
-const messageElements = new Map();
+let messageListenersStarted = false;
+let messageListeners = [];
+let messageElements = new Map();
 
-function renderMessage(snapshot) {
-
-  const data = snapshot.val();
-  if (!data) return;
-
-  const messageId = snapshot.key;
-
-  // 기존 메시지가 있으면 제거
-  const oldElement = messageElements.get(messageId);
-
-  if (oldElement) {
-  oldElement.replaceWith(box);
-} else {
-  messagesBox.appendChild(box);
-}
-
-messageElements.set(messageId, box);
-
-  const box = document.createElement("div");
-
-  box.className =
-    "msg" + (data.uid === user.uid ? " mine" : "");
-
-  const name = document.createElement("div");
-  name.className = "nick";
-  name.textContent = data.nickname || "사용자";
-
-  const content = document.createElement("div");
-  content.className = "message-content";
-  content.textContent = data.text || "";
-
-  const time = document.createElement("div");
-  time.className = "time";
-
-  time.textContent = data.time
-    ? new Date(data.time).toLocaleTimeString("ko-KR", {
-        hour: "2-digit",
-        minute: "2-digit"
-      })
-    : "";
-
-  box.append(name, content, time);
-
-  // 본인이 등록한 메시지만 수정·삭제 버튼 표시
-  if (data.uid === user.uid) {
-
-    const actions = document.createElement("div");
-
-    actions.style.cssText =
-      "display:flex;gap:6px;margin-top:9px;";
-
-    const editBtn = document.createElement("button");
-
-    editBtn.textContent = "수정";
-
-    editBtn.style.cssText = `
-      padding:5px 12px;
-      font-size:12px;
-      background:#2463d9;
-      border-radius:7px;
-    `;
-
-    editBtn.onclick = async () => {
-
-      const newText = prompt(
-        "수정할 메시지를 입력하세요.",
-        data.text
-      );
-
-      if (newText === null) return;
-
-      const editedText = newText.trim();
-
-      if (!editedText) {
-        alert("메시지를 입력하세요.");
-        return;
-      }
-
-      if (editedText.length > 500) {
-        alert("메시지는 500자 이하로 입력하세요.");
-        return;
-      }
-
-      editBtn.disabled = true;
-
-      try {
-
-        await update(
-          ref(db, "publicChat/messages/" + messageId),
-          {
-            text: editedText,
-            editedAt: Date.now()
-          }
-        );
-
-      } catch(error) {
-
-        console.error("메시지 수정 실패:", error);
-
-        alert("메시지 수정에 실패했습니다.");
-
-      } finally {
-
-        editBtn.disabled = false;
-
-      }
-
-    };
-
-    const deleteBtn = document.createElement("button");
-
-    deleteBtn.textContent = "삭제";
-
-    deleteBtn.style.cssText = `
-      padding:5px 12px;
-      font-size:12px;
-      background:#dc3545;
-      border-radius:7px;
-    `;
-
-    deleteBtn.onclick = async () => {
-
-      if (!confirm("이 메시지를 삭제하시겠습니까?")) {
-        return;
-      }
-
-      deleteBtn.disabled = true;
-
-      try {
-
-        await remove(
-          ref(db, "publicChat/messages/" + messageId)
-        );
-
-      } catch(error) {
-
-        console.error("메시지 삭제 실패:", error);
-
-        alert("메시지 삭제에 실패했습니다.");
-
-      } finally {
-
-        deleteBtn.disabled = false;
-
-      }
-
-    };
-
-    actions.append(editBtn, deleteBtn);
-
-    box.appendChild(actions);
-
-  }
-
-  messagesBox.appendChild(box);
-
-  messageElements.set(messageId, box);
-
-}
-
-// 메시지 최초 등록 및 실시간 추가
 function listenMessages() {
+
+  if (messageListenersStarted) return;
+
+  messageListenersStarted = true;
 
   const messageQuery = query(
     ref(db, "publicChat/messages"),
     limitToLast(100)
   );
 
-  onChildAdded(messageQuery, snapshot => {
+  try {
 
-    renderMessage(snapshot);
+    const addedUnsubscribe = onChildAdded(
+      messageQuery,
+      snapshot => {
 
-    messagesBox.scrollTop =
-      messagesBox.scrollHeight;
+        renderMessage(snapshot);
 
-  });
+        messagesBox.scrollTop =
+          messagesBox.scrollHeight;
 
-  // 다른 사용자의 메시지 수정도 실시간 반영
-  onChildChanged(messageQuery, snapshot => {
+      },
+      error => {
 
-    renderMessage(snapshot);
+        console.error(
+          "메시지 수신 오류:",
+          error
+        );
 
-  });
+        $("notice").textContent =
+          "메시지 수신 연결에 문제가 있습니다.";
 
-  // 다른 사용자의 메시지 삭제도 실시간 반영
-  onChildRemoved(messageQuery, snapshot => {
+      }
+    );
 
-    const messageId = snapshot.key;
+    const changedUnsubscribe = onChildChanged(
+      messageQuery,
+      snapshot => {
 
-    const element = messageElements.get(messageId);
+        renderMessage(snapshot);
 
-    if (element) {
-      element.remove();
-      messageElements.delete(messageId);
-    }
+      },
+      error => {
 
-  });
+        console.error(
+          "메시지 수정 수신 오류:",
+          error
+        );
 
-  $("historyInfo").textContent =
-    "최근 대화 기록 최대 100개를 표시합니다.";
+      }
+    );
 
-}
-    
-// ===================================
-// 새 메시지 브라우저 알림
-// ===================================
+    const removedUnsubscribe = onChildRemoved(
+      messageQuery,
+      snapshot => {
 
-    const box = document.createElement("div");
+        const messageId = snapshot.key;
 
-    box.className =
-      "msg" + (data.uid === user.uid ? " mine" : "");
+        const element =
+          messageElements.get(messageId);
 
-    const name = document.createElement("div");
-    name.className = "nick";
-    name.textContent = data.nickname || "사용자";
+        if (element) {
+          element.remove();
+          messageElements.delete(messageId);
+        }
 
-    const content = document.createElement("div");
-    content.textContent = data.text || "";
+      },
+      error => {
 
-    const time = document.createElement("div");
-    time.className = "time";
+        console.error(
+          "메시지 삭제 수신 오류:",
+          error
+        );
 
-    time.textContent = data.time
-      ? new Date(data.time).toLocaleTimeString("ko-KR", {
-          hour: "2-digit",
-          minute: "2-digit"
-        })
-      : "";
+      }
+    );
 
-    box.append(name, content, time);
+    messageListeners = [
+      addedUnsubscribe,
+      changedUnsubscribe,
+      removedUnsubscribe
+    ];
 
-    messagesBox.appendChild(box);
+    $("historyInfo").textContent =
+      "최근 대화 기록 최대 100개를 표시합니다.";
 
-    messagesBox.scrollTop =
-      messagesBox.scrollHeight;
-    
-  });
+  } catch (error) {
 
-  $("historyInfo").textContent =
-    "최근 대화 기록 최대 100개를 표시합니다.";
+    messageListenersStarted = false;
+
+    console.error(
+      "메시지 리스너 초기화 실패:",
+      error
+    );
+
+    $("notice").textContent =
+      "메시지 수신 초기화에 실패했습니다.";
+
+  }
 
 }
 
