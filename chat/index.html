@@ -21,259 +21,1029 @@
 <meta name="apple-mobile-web-app-title"
       content="무등산 구조채팅">
   
+
 <style>
-* { box-sizing:border-box; }
+
+/* =========================================
+   무등산 산악구조 통합 상황실
+   RESPONSIVE TWO-COLUMN DESIGN
+========================================= */
+
+:root {
+  --bg: #eef2f7;
+  --surface: #ffffff;
+  --surface-soft: #f4f7fb;
+  --navy: #101e35;
+  --primary: #2463d9;
+  --primary-dark: #174bb3;
+  --cyan: #24b8d8;
+  --green: #16a36a;
+  --red: #e34444;
+  --text: #202b3c;
+  --muted: #7b8798;
+  --border: #e2e8f0;
+  --shadow: 0 5px 20px #172b4d12;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
 
 body {
-  margin:0;
-  background:#edf1f7;
-  font-family:Arial,sans-serif;
+  min-height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Pretendard, "Noto Sans KR", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* 암호 확인 전 본문 숨김 */
-body:not(.password-verified):not(.link-expired) > :not(#passwordPanel):not(#expiredPanel) {
+/* 인증 전 화면 숨김 */
+
+body:not(.password-verified):not(.link-expired)
+> :not(#passwordPanel):not(#expiredPanel) {
   visibility: hidden;
 }
+      
+/* =========================================
+   메인 앱
+========================================= */
 
 .app {
-  max-width:600px;
-  height:100dvh;
-  margin:auto;
-  background:white;
-  display:flex;
-  flex-direction:column;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1440px;
+  height: 100dvh;
+  min-height: 0;
+  margin: auto;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
+
+/* =========================================
+   헤더
+========================================= */
 
 header {
-  background:#2463d9;
-  color:white;
-  padding:18px;
-  text-align:center;
+  flex-shrink: 0;
+  padding: clamp(13px, 2vw, 24px);
+  color: white;
+  text-align: center;
+  background: linear-gradient(
+    120deg,
+    #101e35,
+    #17447c,
+    #2463d9
+  );
+  border-bottom: 3px solid var(--cyan);
 }
 
-header h2 { margin:0 0 8px; }
+header h2 {
+  margin: 0 0 9px;
+  font-size: clamp(16px, 2vw, 23px);
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
 
 .status {
-  font-size:13px;
-  color:#e1eaff;
+  color: #d8eaff;
+  font-size: 12px;
 }
 
-#login {
-  padding:25px;
-  margin:auto;
-  width:100%;
+/* =========================================
+   공통 입력 및 버튼
+========================================= */
+
+input,
+textarea,
+select,
+button {
+  max-width: 100%;
+  font-family: inherit;
+  font-size: 14px;
 }
 
-input,button {
-  padding:13px;
-  border-radius:10px;
-  font-size:16px;
+input,
+textarea,
+select {
+  min-width: 0;
+  padding: 12px;
+  color: var(--text);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
 }
 
-input {
-  border:1px solid #ddd;
-  min-width:0;
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px #2463d91a;
 }
 
 button {
-  border:0;
-  background:#2463d9;
-  color:white;
-  cursor:pointer;
+  min-height: 42px;
+  padding: 10px 15px;
+  color: white;
+  background: var(--primary);
+  border: 0;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--primary-dark);
 }
 
 button:disabled {
-  opacity:.5;
-  cursor:not-allowed;
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   로그인
+========================================= */
+
+#login {
+  width: 100%;
+  margin: auto;
+  padding: 28px;
+}
+
+#login h3 {
+  margin-bottom: 20px;
+  text-align: center;
+  font-size: 21px;
 }
 
 #login input,
 #login button {
-  width:100%;
-  margin:7px 0;
+  width: 100%;
+  margin: 7px 0;
 }
+
+/* =========================================
+   채팅 전체
+========================================= */
 
 #chat {
-  display:none;
-  flex:1;
-  min-height:0;
-  flex-direction:column;
+  display: none;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  flex-direction: column;
 }
 
+/* =========================================
+   접속 상태
+========================================= */
+
 .info {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  background:#f4f6fa;
-  padding:12px;
-  font-size:13px;
-  color:#555;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  background: var(--surface-soft);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .online {
-  color:#159447;
-  font-weight:bold;
+  color: var(--green);
+  white-space: nowrap;
+  font-weight: 800;
+}
+
+/* =========================================
+   공유 및 푸시
+========================================= */
+
+#share,
+#pushArea {
+  padding: 7px 12px;
+  background: white;
 }
 
 #share {
-  text-align:center;
-  padding:9px;
-  background:#fafbfc;
+  padding-bottom: 2px;
 }
 
 #share button,
 #pushArea button {
-  width:220px;
-  height:42px;
-  padding:8px 15px;
-  font-size:13px;
-  border-radius:10px;
+  width: 100%;
+  height: 42px;
+  font-size: 13px;
 }
+
+#pushStatus {
+  flex-shrink: 0;
+  padding: 5px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+/* =========================================
+   기록 안내
+========================================= */
 
 #historyInfo {
-  text-align:center;
-  color:#888;
-  font-size:12px;
-  padding:8px;
+  flex-shrink: 0;
+  padding: 10px;
+  color: var(--muted);
+  background: #fafbfd;
+  border-block: 1px solid var(--border);
+  text-align: center;
+  font-size: 12px;
 }
+
+/* =========================================
+   메시지 영역
+========================================= */
 
 #messages {
-  flex:1;
-  overflow-y:auto;
-  padding:15px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 100px;
+  padding: 20px;
+  overflow-y: auto;
+  background: #f6f8fc;
+  scroll-behavior: smooth;
 }
+
+#messages::-webkit-scrollbar,
+#aiConversation::-webkit-scrollbar,
+#aiArea::-webkit-scrollbar {
+  width: 5px;
+}
+
+#messages::-webkit-scrollbar-thumb,
+#aiConversation::-webkit-scrollbar-thumb,
+#aiArea::-webkit-scrollbar-thumb {
+  background: #c8d2e1;
+  border-radius: 10px;
+}
+
+/* =========================================
+   말풍선
+========================================= */
 
 .msg {
-  background:#edf1f7;
-  border-radius:13px;
-  padding:11px;
-  margin:9px 0;
-  width:fit-content;
-  max-width:85%;
-  overflow-wrap:anywhere;
+  width: fit-content;
+  max-width: 90%;
+  margin: 10px 0;
+  padding: 14px 17px;
+  overflow-wrap: anywhere;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 5px 14px 14px 14px;
+  box-shadow: 0 2px 6px #00000008;
+  line-height: 1.6;
+  font-size: 15px;
 }
 
-.mine {
-  background:#dceaff;
-  margin-left:auto;
+.msg.mine {
+  margin-left: auto;
+  background: #e3edff;
+  border-color: #cbdcff;
+  border-radius: 14px 5px 14px 14px;
 }
 
 .nick {
-  font-size:12px;
-  color:#2463d9;
-  font-weight:bold;
-  margin-bottom:5px;
+  margin-bottom: 6px;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .time {
-  font-size:10px;
-  color:#888;
-  margin-top:5px;
+  margin-top: 7px;
+  color: var(--muted);
+  text-align: right;
+  font-size: 10px;
 }
 
+/* =========================================
+   메시지 전송창
+========================================= */
+
 #sendArea {
-  display:flex;
-  gap:8px;
-  padding:12px;
-  border-top:1px solid #eee;
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 14px;
+  background: white;
+  border-top: 1px solid var(--border);
 }
 
 #sendArea input {
-  flex:1;
-  width:50%;
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 50px;
+  font-size: 15px;
 }
 
 #sendArea button {
-  width:75px;
+  flex: 0 0 85px;
+  height: 50px;
 }
+
+/* =========================================
+   안내
+========================================= */
 
 #notice {
-  text-align:center;
-  padding:5px;
-  color:#d44;
-  font-size:12px;
-  min-height:22px;
+  flex-shrink: 0;
+  min-height: 22px;
+  padding: 4px;
+  color: var(--red);
+  text-align: center;
+  font-size: 12px;
 }
 
-/* 암호 입력창 */
+/* =========================================
+   AI 상황실
+========================================= */
+
+#aiArea {
+  flex-shrink: 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px !important;
+  overflow-y: auto;
+  background: #edf3fc !important;
+  border-top: 1px solid #dce5f2 !important;
+}
+
+#aiArea h3 {
+  margin: 4px 0 13px !important;
+  color: var(--navy) !important;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+#aiArea button {
+  min-height: 42px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+#aiRiskArea,
+#aiConsultArea,
+#aiSummaryArea,
+#aiTranslateArea {
+  min-width: 0;
+  padding: 13px !important;
+  margin-top: 10px !important;
+  background: white !important;
+  border: 1px solid var(--border);
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px #10234408;
+}
+
+#aiRiskArea strong,
+#aiConsultArea strong,
+#aiSummaryArea strong,
+#aiTranslateArea strong {
+  color: var(--navy);
+  font-size: 13px;
+}
+
+#aiConversation {
+  max-height: 250px;
+  padding: 5px;
+  overflow-y: auto;
+}
+
+#aiQuestion,
+#aiTranslateText {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  font-size: 13px;
+}
+
+#aiTranslateText {
+  min-height: 85px;
+  resize: vertical;
+}
+
+#aiRiskResult,
+#aiSummaryResult,
+#aiTranslationResult {
+  color: var(--text);
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  font-size: 13px;
+}
+
+#aiStatus {
+  padding: 8px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+/* =========================================
+   암호 입력창
+========================================= */
+
 .password-panel {
   width: min(420px, calc(100% - 32px));
-  max-width: 420px;
   padding: 26px;
+  color: var(--text);
+  background: white;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: var(--surface);
-  color: #20242a;
   box-shadow: 0 18px 60px #00000025;
 }
 
 .password-panel::backdrop {
-  background: #111827cc;
-  backdrop-filter: blur(3px);
+  background: #101e35cc;
+  backdrop-filter: blur(4px);
 }
 
 .password-panel h2 {
   margin: 0 0 10px;
-  color: #20242a;
   font-size: 22px;
-  text-align: left;
 }
 
 .password-panel > p {
   color: var(--muted);
   line-height: 1.6;
-  text-align: left;
 }
 
-/* 암호 입력과 확인 버튼 한 줄 배치 */
 .password-input-row {
   display: flex;
-  align-items: stretch;
   gap: 10px;
-  width: 100%;
   margin-top: 20px;
 }
 
 .password-input-row input {
   flex: 1;
   width: 0;
-  min-width: 0;
   height: 46px;
-  padding: 0 12px;
-  border: 1px solid #aeb5be;
-  border-radius: 10px;
-  background: #fff;
-  color: #20242a;
-  font: inherit;
 }
 
 .password-input-row .button {
   flex: 0 0 82px;
-  width: 82px;
   height: 46px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
   background: var(--primary);
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 #passwordStatus {
   min-height: 24px;
-  margin: 8px 0 0;
-  color: var(--primary);
-  font-size: 14px;
-  text-align: left;
+  color: var(--red);
+  font-size: 13px;
 }
 
-.password-input-row input:focus-visible,
-.password-input-row button:focus-visible {
-  outline: 3px solid #1769aa;
-  outline-offset: 3px;
+
+/* =========================================
+   PC : 왼쪽 AI / 오른쪽 실시간 채팅
+========================================= */
+
+@media (min-width: 769px) {
+
+  body {
+    padding: 16px;
+    background: #e8edf5;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 1600px;
+    height: calc(100dvh - 32px);
+    margin: auto;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: 18px;
+  }
+
+  header {
+    grid-row: 1;
+  }
+
+  #login {
+    grid-row: 2;
+  }
+
+  #chat {
+    grid-row: 2;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+
+    grid-template-columns:
+      minmax(300px, 0.8fr)
+      minmax(0, 1.7fr);
+
+    grid-template-rows:
+      auto
+      auto
+      auto
+      auto
+      minmax(0, 1fr)
+      auto
+      auto;
+  }
+
+  /* 접속 정보 */
+  #chat > .info {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  /* 공유 및 푸시 버튼 */
+  #chat > div:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  /* 푸시 상태 */
+  #pushStatus {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  /* 왼쪽 AI 산악구조 */
+  #aiArea {
+    grid-column: 1;
+    grid-row: 4 / 8;
+
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+
+    overflow-y: auto;
+
+    border-top: none !important;
+    border-right: 1px solid #dce5f2;
+  }
+
+  /* 오른쪽 대화 기록 안내 */
+  #historyInfo {
+    grid-column: 2;
+    grid-row: 4;
+  }
+
+  /* 오른쪽 메시지 기록 */
+  #messages {
+    grid-column: 2;
+    grid-row: 5;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow-y: auto;
+    padding: 25px;
+
+    background: #f6f8fc;
+  }
+
+  /* 오른쪽 안내 */
+  #notice {
+    grid-column: 2;
+    grid-row: 6;
+  }
+
+  /* 오른쪽 최하단 메시지 입력창 */
+  #sendArea {
+    grid-column: 2;
+    grid-row: 7;
+
+    display: flex;
+    width: 100%;
+    flex-shrink: 0;
+    padding: 14px;
+  }
+
+  #sendArea input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  #sendArea button {
+    flex: 0 0 85px;
+  }
+
+  #aiConversation {
+    max-height: 300px;
+  }
 }
+
+/* 대형 모니터 */
+@media (min-width: 1400px) {
+
+  #chat {
+    grid-template-columns:
+      minmax(350px, 0.8fr)
+      minmax(0, 1.7fr);
+  }
+
+  #messages {
+    padding: 30px;
+  }
+
+}
+
+/* 노트북 */
+@media (min-width: 769px) and (max-width: 1100px) {
+
+  body {
+    padding: 8px;
+  }
+
+  .app {
+    height: calc(100dvh - 16px);
+  }
+
+  #chat {
+    grid-template-columns:
+      minmax(260px, 0.8fr)
+      minmax(0, 1.5fr);
+  }
+
+  #aiArea {
+    padding: 10px !important;
+  }
+
+  #messages {
+    padding: 14px;
+  }
+
+}
+
+/* 모바일 */
+@media (max-width: 768px) {
+
+  body {
+    padding: 0;
+  }
+
+  .app {
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  #chat {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #aiArea {
+    flex: 0 1 auto;
+    max-height: 30dvh;
+    overflow-y: auto;
+  }
+
+  #messages {
+    flex: 1 1 0;
+    min-height: 100px;
+    overflow-y: auto;
+  }
+
+  #sendArea {
+    flex-shrink: 0;
+    padding: 8px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  #sendArea input {
+    height: 44px;
+  }
+
+  #sendArea button {
+    flex: 0 0 65px;
+    height: 44px;
+  }
+
+}
+
+
+/* =========================================
+   대형 모니터
+========================================= */
+
+@media (min-width: 1400px) {
+
+  #chat {
+    grid-template-columns:
+      minmax(330px, 0.8fr)
+      minmax(0, 1.7fr);
+  }
+
+  #messages {
+    padding: 30px;
+  }
+
+  .msg {
+    max-width: 85%;
+    font-size: 16px;
+  }
+
+}
+
+/* =========================================
+   노트북
+========================================= */
+
+@media (min-width: 769px) and (max-width: 1100px) {
+
+  body {
+    padding: 8px;
+  }
+
+  .app {
+    height: calc(100dvh - 16px);
+  }
+
+  #chat {
+    grid-template-columns:
+      minmax(250px, 0.8fr)
+      minmax(0, 1.5fr);
+  }
+
+  #aiArea {
+    padding: 10px !important;
+  }
+
+  #messages {
+    padding: 14px;
+  }
+
+}
+
+/* =========================================
+   태블릿
+========================================= */
+
+@media (min-width: 600px) and (max-width: 768px) {
+
+  .app {
+    height: 100dvh;
+  }
+
+  #aiArea {
+    max-height: 35dvh;
+  }
+
+  #messages {
+    min-height: 120px;
+  }
+
+}
+
+/* =========================================
+   모바일
+========================================= */
+
+@media (max-width: 768px) {
+
+  body {
+    padding: 0;
+  }
+
+  .app {
+    width: 100%;
+    height: 100dvh;
+    max-width: 100%;
+    border-radius: 0;
+  }
+
+  header {
+    padding: 14px 10px;
+  }
+
+  header h2 {
+    font-size: clamp(15px, 4vw, 19px);
+  }
+
+  #chat {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #aiArea {
+    flex: 0 1 auto;
+    max-height: 30dvh;
+    overflow-y: auto;
+    padding: 10px !important;
+  }
+
+  #messages {
+    flex: 1 1 0;
+    min-height: 100px;
+    padding: 12px;
+  }
+
+  .msg {
+    max-width: 92%;
+    padding: 11px 13px;
+    font-size: 14px;
+  }
+
+  #sendArea {
+    gap: 6px;
+    padding: 8px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  #sendArea input {
+    height: 44px;
+    font-size: 14px;
+  }
+
+  #sendArea button {
+    flex: 0 0 65px;
+    height: 44px;
+  }
+
+  #aiArea h3 {
+    font-size: 15px;
+  }
+
+  #aiConversation {
+    max-height: 140px;
+  }
+
+}
+
+/* =========================================
+   작은 스마트폰
+========================================= */
+
+@media (max-width: 360px) {
+
+  header h2 {
+    font-size: 15px;
+  }
+
+  .info {
+    padding: 9px;
+    font-size: 11px;
+  }
+
+  #aiArea {
+    max-height: 28dvh;
+  }
+
+  #aiArea button {
+    padding: 8px 5px;
+    font-size: 11px;
+  }
+
+}
+
+/* =========================================
+   화면 높이 대응
+========================================= */
+
+@media (max-height: 650px) {
+
+  header {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  #aiArea {
+    max-height: 30dvh;
+  }
+
+  #messages {
+    min-height: 70px;
+  }
+
+}
+
+/* =========================================
+   모바일 가로 화면
+========================================= */
+
+@media (max-width: 900px) and (orientation: landscape) {
+
+  #aiArea {
+    max-height: 25dvh;
+  }
+
+}
+
+/* =========================================
+   모션 접근성
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+
+}
+
+
+/* =========================================
+   PC 오른쪽 채팅 영역 배치
+========================================= */
+
+@media (min-width: 769px) {
+
+  #messages {
+    grid-column: 2 !important;
+    grid-row: 5 !important;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  #notice {
+    grid-column: 2 !important;
+    grid-row: 6 !important;
+  }
+
+  #sendArea {
+    grid-column: 2 !important;
+    grid-row: 7 !important;
+    display: flex;
+    width: 100%;
+    padding: 14px;
+  }
+
+  #sendArea input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #sendArea button {
+    flex: 0 0 85px;
+  }
+
+}
+
+/* =========================================
+   모바일 : AI 산악구조 시스템 숨김
+========================================= */
+
+@media (max-width: 768px) {
+
+  #aiArea {
+    display: none !important;
+  }
+
+  #chat {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #messages {
+    display: block;
+    flex: 1 1 0;
+    min-height: 100px;
+    overflow-y: auto;
+  }
+
+  #sendArea {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+} 
 
 
 /* 접속자 목록 */
@@ -351,6 +1121,7 @@ button:disabled {
   opacity: 0.85;
 }      
 </style>
+
 </head>
 
 <body>
@@ -433,26 +1204,171 @@ button:disabled {
 
   </div>
 
-  <div id="share">
-    <button id="shareBtn">🔗 채팅 링크 복사</button>
-  </div>
+<div style="
+  display:flex;
+  gap:8px;
+  padding:9px;
+  background:#fafbfc;
+  align-items:center;
+">
 
-<div id="pushArea" style="text-align:center;padding:9px;">
-  <button id="pushBtn">
+  <button id="shareBtn"
+    style="flex:1;width:50%;font-size:13px;">
+    🔗 채팅 링크 복사
+  </button>
+
+  <button id="pushBtn"
+    style="flex:1;width:50%;font-size:13px;">
     🔔 푸시 알림 켜기
   </button>
 
-  <div id="pushStatus"
-       style="font-size:12px;color:#666;margin-top:6px;">
-    새 메시지 알림을 받으려면 활성화하세요.
-  </div>
 </div>
-      
-      
-  <div id="historyInfo">
-    최근 대화 기록을 불러옵니다.
+
+<div id="pushStatus"
+     style="text-align:center;font-size:12px;color:#666;padding:5px;">
+  새 메시지 알림을 받으려면 활성화하세요.
+</div>
+
+<!-- =================================
+     Cohere AI 산악구조 메뉴
+================================= -->
+
+<div id="aiArea"
+     style="padding:12px;background:#f5f8ff;border-top:1px solid #e5eaf3;">
+
+  <h3 style="margin:4px 0 12px;color:#2463d9;">
+    🤖 AI 산악구조 시스템
+  </h3>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+
+    <button id="aiConsultBtn">
+      🤖 AI 상담
+    </button>
+
+    <button id="aiSummaryBtn">
+      📋 대화 요약
+    </button>
+
   </div>
 
+  <div id="aiRiskArea"
+       style="margin-top:10px;padding:10px;background:white;border-radius:10px;">
+
+    <strong>🚨 위험 메시지 분석</strong>
+
+    <div id="aiRiskResult"
+         style="font-size:13px;color:#555;margin-top:6px;">
+      새로운 메시지를 자동 분석합니다.
+    </div>
+
+  </div>
+
+  <div id="aiConsultArea"
+       style="display:none;margin-top:10px;padding:12px;background:white;border-radius:10px;">
+
+    <strong>🤖 AI 산악구조 상담</strong>
+
+    <div id="aiConversation"
+         style="max-height:220px;overflow-y:auto;margin:10px 0;font-size:13px;">
+    </div>
+
+    <div style="display:flex;gap:6px;">
+
+      <input id="aiQuestion"
+             maxlength="1000"
+             placeholder="산악구조 관련 질문을 입력하세요."
+             style="flex:1;width:50%;">
+
+      <button id="aiSendBtn">질문</button>
+
+    </div>
+
+  </div>
+
+  <div id="aiSummaryArea"
+       style="display:none;margin-top:10px;padding:12px;background:white;border-radius:10px;">
+
+    <strong>📋 AI 상황 요약</strong>
+
+    <div id="aiSummaryResult"
+         style="white-space:pre-wrap;font-size:13px;margin-top:10px;">
+    </div>
+
+  </div>
+
+ <div id="aiTranslateArea"
+     style="
+       display:block !important;
+       visibility:visible !important;
+       width:100%;
+       margin-top:12px;
+       padding:14px;
+       background:#ffffff;
+       border:1px solid #dce5f2;
+       border-radius:12px;
+     ">
+
+  <strong>🌐 다국어 번역</strong>
+
+  <div style="margin-top:10px;color:#2463d9;font-size:13px;">
+    자동 언어 감지 → 한국어
+  </div>
+
+  <textarea
+    id="aiTranslateText"
+    maxlength="3000"
+    placeholder="영어, 일본어, 중국어 등 번역할 문장을 입력하세요."
+    style="
+      display:block;
+      visibility:visible;
+      width:100%;
+      min-height:100px;
+      margin-top:10px;
+      padding:12px;
+      border:1px solid #cbd5e1;
+      border-radius:10px;
+      resize:vertical;
+      background:#fff;
+      color:#202b3c;
+      font-size:14px;
+    "
+  ></textarea>
+
+  <button
+    id="aiTranslateBtn"
+    type="button"
+    style="width:100%;margin-top:10px;">
+    🌐 한국어로 번역하기
+  </button>
+
+  <div
+    id="aiTranslationResult"
+    style="
+      display:block;
+      min-height:20px;
+      margin-top:12px;
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+      line-height:1.7;
+    ">
+  </div>
+
+</div>
+
+  <div id="aiStatus"
+       role="status"
+       aria-live="polite"
+       style="font-size:12px;color:#666;margin-top:9px;text-align:center;">
+    Cohere AI 연결 준비 완료
+  </div>
+
+</div>
+
+<div id="historyInfo">
+  최근 대화 기록 최대 100개를 표시합니다.
+</div>
+      
   <div id="messages"></div>
 
   <div id="notice"></div>
@@ -547,7 +1463,6 @@ import {
 }
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-
 import {
   getDatabase,
   ref,
@@ -563,9 +1478,7 @@ import {
   limitToLast,
   onDisconnect,
   serverTimestamp
-}
-from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 import {
   getMessaging,
@@ -655,30 +1568,35 @@ const sendBtn = $("sendBtn");
 // 현재 브라우저 탭마다 별도의 접속 식별자
 const tabId = crypto.randomUUID();
 
+// ===================================
+// FCM 토큰 관리 및 중복 초기화 방지
+// ===================================
+
+async function makeTokenKey(token) {
+  const data = new TextEncoder().encode(token);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+
+  return Array.from(new Uint8Array(hash))
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 const WORKER_URL =
   "https://mudeung-chat-push.mudeungrescue.workers.dev/";
 
+
+// ===================================
+// FCM 푸시 알림 안정화
+// ===================================
+
 let messagingInstance = null;
 let foregroundListenerStarted = false;
+let pushRegistration = null;
+let pushInitializing = false;
+let foregroundUnsubscribe = null;
 
-// 기기별 토큰 식별키 생성
-async function makeTokenKey(token) {
-  const data = new TextEncoder().encode(token);
-
-  const hash = await crypto.subtle.digest(
-    "SHA-256",
-    data
-  );
-
-  return "device_" +
-    Array.from(new Uint8Array(hash))
-      .map(b => b.toString(16).padStart(2, "0"))
-      .join("");
-}
-
-// 푸시 알림 활성화
 async function enablePush() {
+
   const pushBtn = $("pushBtn");
   const pushStatus = $("pushStatus");
 
@@ -687,39 +1605,61 @@ async function enablePush() {
     return;
   }
 
+  if (pushInitializing) return;
+
+  pushInitializing = true;
   pushBtn.disabled = true;
   pushStatus.textContent = "푸시 알림 준비 중...";
 
   try {
-    if (!("Notification" in window) ||
-        !("serviceWorker" in navigator)) {
-      throw new Error("이 브라우저는 웹 푸시를 지원하지 않습니다.");
+
+    if (
+      !("Notification" in window) ||
+      !("serviceWorker" in navigator)
+    ) {
+      throw new Error(
+        "이 브라우저는 웹 푸시를 지원하지 않습니다."
+      );
     }
 
     if (!(await isSupported())) {
-      throw new Error("FCM을 지원하지 않는 브라우저입니다.");
+      throw new Error(
+        "FCM을 지원하지 않는 브라우저입니다."
+      );
     }
 
     let permission = Notification.permission;
 
     if (permission === "default") {
-      permission = await Notification.requestPermission();
+      permission =
+        await Notification.requestPermission();
     }
 
     if (permission !== "granted") {
-      throw new Error("브라우저 알림 권한을 허용해 주세요.");
+      throw new Error(
+        "브라우저 알림 권한을 허용해 주세요."
+      );
     }
 
-    const registration =
+    // 서비스 워커 등록
+    pushRegistration =
       await navigator.serviceWorker.register(
         "/chat/firebase-messaging-sw.js",
         { scope: "/chat/" }
       );
 
-    await navigator.serviceWorker.ready;
+    const registration =
+      await navigator.serviceWorker.ready;
+
+    if (!registration.active) {
+      throw new Error(
+        "서비스 워커가 아직 활성화되지 않았습니다."
+      );
+    }
 
     messagingInstance = getMessaging(app);
 
+    // FCM 토큰 발급
     const token = await getToken(
       messagingInstance,
       {
@@ -729,11 +1669,14 @@ async function enablePush() {
     );
 
     if (!token) {
-      throw new Error("FCM 토큰 발급 실패");
+      throw new Error(
+        "FCM 토큰 발급에 실패했습니다."
+      );
     }
 
     const tokenKey = await makeTokenKey(token);
 
+    // 토큰 등록
     await set(
       ref(
         db,
@@ -742,30 +1685,62 @@ async function enablePush() {
       ),
       {
         token: token,
-        updatedAt: Date.now(),
+        updatedAt: serverTimestamp(),
         platform: navigator.userAgent.slice(0, 200)
       }
     );
 
+    // 포그라운드 리스너 중복 방지
     if (!foregroundListenerStarted) {
-      onMessage(messagingInstance, payload => {
-        console.log("FCM 수신:", payload);
 
-        if (
-          document.hidden &&
-          Notification.permission === "granted"
-        ) {
-          new Notification(
-            payload.notification?.title ||
-            "💬 무등산 산악구조 채팅",
-            {
-              body: payload.notification?.body ||
-                    "새 메시지가 도착했습니다.",
-              icon: "/chat/icon-192.png"
-            }
+      foregroundUnsubscribe =
+        onMessage(messagingInstance, async payload => {
+
+          console.log(
+            "FCM 포그라운드 수신:",
+            payload
           );
-        }
-      });
+
+          // 화면이 보이면 자체 알림 생략
+          if (!document.hidden) return;
+
+          if (
+            Notification.permission !== "granted"
+          ) return;
+
+          try {
+
+            const title =
+              payload.notification?.title ||
+              "💬 무등산 산악구조 채팅";
+
+            const body =
+              payload.notification?.body ||
+              "새 메시지가 도착했습니다.";
+
+            const messageId =
+              payload.data?.messageId ||
+              "mudeung-chat";
+
+            await registration.showNotification(
+              title,
+              {
+                body: body,
+                icon: "/chat/icon-192.png",
+                tag: messageId
+              }
+            );
+
+          } catch (error) {
+
+            console.error(
+              "브라우저 알림 표시 실패:",
+              error
+            );
+
+          }
+
+        });
 
       foregroundListenerStarted = true;
     }
@@ -773,16 +1748,25 @@ async function enablePush() {
     pushStatus.textContent =
       "푸시 알림이 활성화되었습니다.";
 
-    pushBtn.textContent = "🔔 푸시 알림 활성화됨";
+    pushBtn.textContent =
+      "🔔 푸시 알림 활성화됨";
+
+    console.log("FCM 초기화 완료");
 
   } catch (error) {
+
     console.error("푸시 설정 오류:", error);
 
     pushStatus.textContent =
       "푸시 설정 실패: " + error.message;
 
+  } finally {
+
+    pushInitializing = false;
     pushBtn.disabled = false;
+
   }
+
 }
 
 $("pushBtn").onclick = enablePush;
@@ -812,11 +1796,17 @@ $("joinBtn").onclick = async () => {
     user = result.user;
 
     $("login").style.display = "none";
-    $("chat").style.display = "flex";
+
+$("chat").style.display =
+  window.innerWidth >= 769 ? "grid" : "flex";
 
     startPresence();
-    listenOnlineUsers();
-    listenMessages();
+listenOnlineUsers();
+
+// 채팅 입장 시각을 기록
+joinedAtForNotifications = Date.now();
+
+listenMessages();
 
 // 푸시 알림 자동 활성화 확인
 if (
@@ -839,59 +1829,80 @@ if (
 };
 
 // ===================================
-// 4. 접속자 수 실시간 표시 (수정 버전)
+// 4. Firebase 접속 상태 안정화
 // ===================================
 
+let presenceStarted = false;
 
 function startPresence() {
 
-  presenceRef = ref(
-    db,
-    "publicChat/presence/" + user.uid + "_" + tabId
-  );
+  if (presenceStarted || !user) return;
+
+  presenceStarted = true;
+
+  const currentUser = user;
+
+  const presencePath =
+    "publicChat/presence/" +
+    currentUser.uid + "/" + tabId;
+
+  presenceRef = ref(db, presencePath);
 
   const connectedRef = ref(db, ".info/connected");
 
   onValue(connectedRef, async snapshot => {
 
-    if (snapshot.val() !== true) return;
+    if (snapshot.val() !== true) {
+      console.log("Firebase 연결 대기 중");
+      return;
+    }
 
-    console.log("Firebase 연결 성공!");
+    console.log("Firebase 연결 확인");
+    console.log("UID:", currentUser.uid);
+    console.log("경로:", presencePath);
 
-    // 1단계: 접속자 등록
     try {
 
+      // 먼저 접속 정보 등록
       await set(presenceRef, {
-        uid: user.uid,
+        uid: currentUser.uid,
         nickname: nickname,
-        joinedAt: serverTimestamp()
+        joinedAt: Date.now()
       });
 
-      console.log("1단계 성공: 접속자 등록");
+      console.log("접속 정보 등록 성공");
 
-    } catch(error) {
+    } catch (error) {
 
-      console.error("1단계 실패: 접속자 등록", error);
+      console.error("접속 정보 등록 실패:", error);
+
       $("notice").textContent =
-        "접속자 등록 실패: " + error.code;
-      return;
+        "접속 정보 등록 실패: " + error.message;
 
+      return;
     }
 
-    // 2단계: 연결 종료 시 자동 삭제 예약
     try {
 
+      // 접속 종료 시 자동 삭제 예약
       await onDisconnect(presenceRef).remove();
 
-      console.log("2단계 성공: 자동 삭제 예약");
+      console.log("자동 삭제 예약 성공");
 
-    } catch(error) {
+      $("notice").textContent = "";
 
-      console.error("2단계 실패: 자동 삭제 예약", error);
+    } catch (error) {
+
+      console.error("자동 삭제 예약 실패:", error);
+
       $("notice").textContent =
-        "자동 삭제 예약 실패: " + error.code;
+        "자동 삭제 예약 실패: " + error.message;
 
     }
+
+  }, error => {
+
+    console.error("Firebase 연결 감시 실패:", error);
 
   });
 
@@ -901,6 +1912,7 @@ function startPresence() {
 // 접속자 수 실시간 감시
 // ===================================
 
+
 function listenOnlineUsers() {
 
   const presenceList = ref(db, "publicChat/presence");
@@ -909,35 +1921,79 @@ function listenOnlineUsers() {
   const panel = $("onlineUsersPanel");
   const list = $("onlineUsersList");
 
-  // 접속자 목록 열기 / 닫기
   toggle.onclick = () => {
-
     const isOpen = panel.style.display === "block";
-
     panel.style.display = isOpen ? "none" : "block";
-
   };
 
-  // 접속자 실시간 감시
   onValue(presenceList, snapshot => {
 
     const data = snapshot.val() || {};
 
-    const users = Object.values(data);
+    const users = [];
 
-    $("onlineCount").textContent = users.length;
+    // UID / DEVICE_ID 구조와 기존 단일 구조 모두 지원
+    Object.entries(data).forEach(([key, value]) => {
 
-    // 기존 목록 초기화
+      if (!value || typeof value !== "object") return;
+
+      // 새 구조: presence/UID/DEVICE_ID
+      if (!value.uid) {
+
+        Object.entries(value).forEach(([deviceId, device]) => {
+
+          if (
+            device &&
+            typeof device === "object" &&
+            device.uid &&
+            device.nickname
+          ) {
+            users.push({
+              uid: device.uid,
+              nickname: device.nickname,
+              deviceId
+            });
+          }
+
+        });
+
+      } else {
+
+        // 이전 구조: presence/UID_DEVICE_ID
+        if (value.uid && value.nickname) {
+          users.push({
+            uid: value.uid,
+            nickname: value.nickname,
+            deviceId: key
+          });
+        }
+
+      }
+
+    });
+
+    // UID와 기기 ID를 기준으로 중복 제거
+    const uniqueUsers = new Map();
+
+    users.forEach(item => {
+      uniqueUsers.set(
+        item.uid + "_" + item.deviceId,
+        item
+      );
+    });
+
+    const finalUsers = [...uniqueUsers.values()];
+
+    $("onlineCount").textContent = finalUsers.length;
+
     list.replaceChildren();
 
-    if (users.length === 0) {
-
+    if (finalUsers.length === 0) {
       list.textContent = "현재 접속자가 없습니다.";
-
       return;
     }
 
-    users.forEach(userData => {
+    finalUsers.forEach(userData => {
 
       const item = document.createElement("div");
       item.className = "online-user";
@@ -945,14 +2001,12 @@ function listenOnlineUsers() {
       const name = document.createElement("div");
       name.className = "user-name";
 
-      name.textContent =
-        "● " + (userData.nickname || "사용자");
+      name.textContent = "● " + userData.nickname;
 
       const uid = document.createElement("div");
       uid.className = "user-id";
 
-      uid.textContent =
-        "ID: " + (userData.uid || "확인 불가");
+      uid.textContent = "ID: " + userData.uid;
 
       item.append(name, uid);
 
@@ -966,256 +2020,174 @@ function listenOnlineUsers() {
 
     $("onlineCount").textContent = "오류";
 
+    list.textContent = "접속자 목록을 불러오지 못했습니다.";
+
   });
 
 }
 
 // ===================================
-// 5. 최근 대화 기록 및 수정·삭제
+// 5. 실시간 메시지 수신 안정화
 // ===================================
 
-const messageElements = new Map();
+let messageListenersStarted = false;
+let messageListeners = [];
+let messageElements = new Map();
+
+
+// ===================================
+// 메시지 화면 렌더링 함수
+// ===================================
 
 function renderMessage(snapshot) {
 
-  const data = snapshot.val();
-  if (!data) return;
-
   const messageId = snapshot.key;
+  const data = snapshot.val();
 
-  // 기존 메시지가 있으면 제거
-  const oldElement = messageElements.get(messageId);
+  if (!data || !data.uid || !data.text) return;
 
-  if (oldElement) {
-  oldElement.replaceWith(box);
-} else {
-  messagesBox.appendChild(box);
-}
+  let element = messageElements.get(messageId);
 
-messageElements.set(messageId, box);
+  // 기존 메시지가 있으면 업데이트
+  if (element) {
+    element.remove();
+  }
 
-  const box = document.createElement("div");
+  element = document.createElement("div");
 
-  box.className =
-    "msg" + (data.uid === user.uid ? " mine" : "");
+  element.className =
+    "msg" + (data.uid === user?.uid ? " mine" : "");
 
-  const name = document.createElement("div");
-  name.className = "nick";
-  name.textContent = data.nickname || "사용자";
+  const nick = document.createElement("div");
+  nick.className = "nick";
+  nick.textContent = data.nickname || "사용자";
 
   const content = document.createElement("div");
   content.className = "message-content";
-  content.textContent = data.text || "";
+  content.textContent = data.text;
 
   const time = document.createElement("div");
   time.className = "time";
 
   time.textContent = data.time
-    ? new Date(data.time).toLocaleTimeString("ko-KR", {
-        hour: "2-digit",
-        minute: "2-digit"
-      })
-    : "";
+    ? new Date(data.time).toLocaleString("ko-KR")
+    : "시간 확인 중";
 
-  box.append(name, content, time);
+  element.append(nick, content, time);
 
-  // 본인이 등록한 메시지만 수정·삭제 버튼 표시
-  if (data.uid === user.uid) {
+  messagesBox.appendChild(element);
 
-    const actions = document.createElement("div");
+  messageElements.set(messageId, element);
 
-    actions.style.cssText =
-      "display:flex;gap:6px;margin-top:9px;";
+  // 위험 메시지 분석
+  if (!element.dataset.analyzed) {
+    element.dataset.analyzed = "true";
 
-    const editBtn = document.createElement("button");
-
-    editBtn.textContent = "수정";
-
-    editBtn.style.cssText = `
-      padding:5px 12px;
-      font-size:12px;
-      background:#2463d9;
-      border-radius:7px;
-    `;
-
-    editBtn.onclick = async () => {
-
-      const newText = prompt(
-        "수정할 메시지를 입력하세요.",
-        data.text
-      );
-
-      if (newText === null) return;
-
-      const editedText = newText.trim();
-
-      if (!editedText) {
-        alert("메시지를 입력하세요.");
-        return;
-      }
-
-      if (editedText.length > 500) {
-        alert("메시지는 500자 이하로 입력하세요.");
-        return;
-      }
-
-      editBtn.disabled = true;
-
-      try {
-
-        await update(
-          ref(db, "publicChat/messages/" + messageId),
-          {
-            text: editedText,
-            editedAt: Date.now()
-          }
-        );
-
-      } catch(error) {
-
-        console.error("메시지 수정 실패:", error);
-
-        alert("메시지 수정에 실패했습니다.");
-
-      } finally {
-
-        editBtn.disabled = false;
-
-      }
-
-    };
-
-    const deleteBtn = document.createElement("button");
-
-    deleteBtn.textContent = "삭제";
-
-    deleteBtn.style.cssText = `
-      padding:5px 12px;
-      font-size:12px;
-      background:#dc3545;
-      border-radius:7px;
-    `;
-
-    deleteBtn.onclick = async () => {
-
-      if (!confirm("이 메시지를 삭제하시겠습니까?")) {
-        return;
-      }
-
-      deleteBtn.disabled = true;
-
-      try {
-
-        await remove(
-          ref(db, "publicChat/messages/" + messageId)
-        );
-
-      } catch(error) {
-
-        console.error("메시지 삭제 실패:", error);
-
-        alert("메시지 삭제에 실패했습니다.");
-
-      } finally {
-
-        deleteBtn.disabled = false;
-
-      }
-
-    };
-
-    actions.append(editBtn, deleteBtn);
-
-    box.appendChild(actions);
-
+    analyzeIncomingMessage(data);
   }
-
-  messagesBox.appendChild(box);
-
-  messageElements.set(messageId, box);
-
 }
 
-// 메시지 최초 등록 및 실시간 추가
+      
 function listenMessages() {
+
+  if (messageListenersStarted) return;
+
+  messageListenersStarted = true;
 
   const messageQuery = query(
     ref(db, "publicChat/messages"),
     limitToLast(100)
   );
 
-  onChildAdded(messageQuery, snapshot => {
+  try {
 
-    renderMessage(snapshot);
+    const addedUnsubscribe = onChildAdded(
+      messageQuery,
+      snapshot => {
 
-    messagesBox.scrollTop =
-      messagesBox.scrollHeight;
+        renderMessage(snapshot);
 
-  });
+        messagesBox.scrollTop =
+          messagesBox.scrollHeight;
 
-  // 다른 사용자의 메시지 수정도 실시간 반영
-  onChildChanged(messageQuery, snapshot => {
+      },
+      error => {
 
-    renderMessage(snapshot);
+        console.error(
+          "메시지 수신 오류:",
+          error
+        );
 
-  });
+        $("notice").textContent =
+          "메시지 수신 연결에 문제가 있습니다.";
 
-  // 다른 사용자의 메시지 삭제도 실시간 반영
-  onChildRemoved(messageQuery, snapshot => {
+      }
+    );
 
-    const messageId = snapshot.key;
+    const changedUnsubscribe = onChildChanged(
+      messageQuery,
+      snapshot => {
 
-    const element = messageElements.get(messageId);
+        renderMessage(snapshot);
 
-    if (element) {
-      element.remove();
-      messageElements.delete(messageId);
-    }
+      },
+      error => {
 
-  });
+        console.error(
+          "메시지 수정 수신 오류:",
+          error
+        );
 
-  $("historyInfo").textContent =
-    "최근 대화 기록 최대 100개를 표시합니다.";
+      }
+    );
 
-}
-    
-// ===================================
-// 새 메시지 브라우저 알림
-// ===================================
+    const removedUnsubscribe = onChildRemoved(
+      messageQuery,
+      snapshot => {
 
-    const box = document.createElement("div");
+        const messageId = snapshot.key;
 
-    box.className =
-      "msg" + (data.uid === user.uid ? " mine" : "");
+        const element =
+          messageElements.get(messageId);
 
-    const name = document.createElement("div");
-    name.className = "nick";
-    name.textContent = data.nickname || "사용자";
+        if (element) {
+          element.remove();
+          messageElements.delete(messageId);
+        }
 
-    const content = document.createElement("div");
-    content.textContent = data.text || "";
+      },
+      error => {
 
-    const time = document.createElement("div");
-    time.className = "time";
+        console.error(
+          "메시지 삭제 수신 오류:",
+          error
+        );
 
-    time.textContent = data.time
-      ? new Date(data.time).toLocaleTimeString("ko-KR", {
-          hour: "2-digit",
-          minute: "2-digit"
-        })
-      : "";
+      }
+    );
 
-    box.append(name, content, time);
+    messageListeners = [
+      addedUnsubscribe,
+      changedUnsubscribe,
+      removedUnsubscribe
+    ];
 
-    messagesBox.appendChild(box);
+    $("historyInfo").textContent =
+      "최근 대화 기록 최대 100개를 표시합니다.";
 
-    messagesBox.scrollTop =
-      messagesBox.scrollHeight;
+  } catch (error) {
 
-  });
+    messageListenersStarted = false;
 
-  $("historyInfo").textContent =
-    "최근 대화 기록 최대 100개를 표시합니다.";
+    console.error(
+      "메시지 리스너 초기화 실패:",
+      error
+    );
+
+    $("notice").textContent =
+      "메시지 수신 초기화에 실패했습니다.";
+
+  }
 
 }
 
@@ -1274,7 +2246,7 @@ await set(messageRef, {
   text: text,
   time: Date.now()
 });
-
+  
 // 2. 입력창 비우기
 messageInput.value = "";
 
@@ -1367,24 +2339,399 @@ $("shareBtn").onclick = async () => {
 
 };
 
+
 /* =========================================
-   우클릭 및 단축키 방지
+   8. Cohere AI 산악구조 시스템
 ========================================= */
-document.addEventListener("contextmenu", function (event) {
-  event.preventDefault();
-});
 
-document.addEventListener("keydown", function (event) {
-  const key = event.key.toLowerCase();
+// 실제 배포한 신규 Worker 주소로 변경
+const AI_WORKER_URL =
+  "https://mudeung-chat-ai.mudeungrescue.workers.dev";
 
-  if (
-    event.key === "F12" ||
-    (event.ctrlKey && ["u", "s"].includes(key)) ||
-    (event.ctrlKey && event.shiftKey && ["i", "j", "c"].includes(key))
-  ) {
-    event.preventDefault();
+let aiHistory = [];
+let aiBusy = false;
+
+// AI API 공통 호출
+
+async function callAI(path, data) {
+
+  if (!user) {
+    throw new Error("먼저 채팅에 입장하세요.");
   }
+
+  const idToken = await user.getIdToken();
+
+  const response = await fetch(
+    AI_WORKER_URL + "/" + path.replace(/^\/+/, ""),
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + idToken
+      },
+      body: JSON.stringify(data)
+    }
+  );
+
+  const raw = await response.text();
+
+  let result;
+
+  try {
+    result = JSON.parse(raw);
+  } catch {
+    throw new Error(
+      "AI 서버 응답 형식 오류: HTTP " +
+      response.status + " / " + raw.slice(0, 500)
+    );
+  }
+
+  if (!response.ok || !result.success) {
+    console.error("AI Worker 오류 상세:", {
+      status: response.status,
+      response: result,
+      request: data
+    });
+
+    throw new Error(
+      "HTTP " + response.status + ": " +
+      (result.error || result.message || "AI 요청 실패")
+    );
+  }
+
+  return result;
+}
+
+
+// AI 상태 표시
+function aiStatus(message, color = "#666") {
+
+  const area = $("aiStatus");
+
+  area.textContent = message;
+  area.style.color = color;
+
+}
+
+// AI 상담 대화 표시
+function addAIMessage(role, message) {
+
+  const box = document.createElement("div");
+
+  box.style.padding = "9px";
+  box.style.margin = "7px 0";
+  box.style.borderRadius = "9px";
+  box.style.background =
+    role === "AI" ? "#edf4ff" : "#f1f1f1";
+
+  const title = document.createElement("strong");
+  title.textContent = role;
+
+  const content = document.createElement("div");
+  content.style.whiteSpace = "pre-wrap";
+  content.style.overflowWrap = "anywhere";
+  content.style.marginTop = "5px";
+  content.textContent = message;
+
+  box.append(title, content);
+
+  $("aiConversation").appendChild(box);
+
+  $("aiConversation").scrollTop =
+    $("aiConversation").scrollHeight;
+
+}
+
+// =========================================
+// 8-1. AI 상담
+// =========================================
+
+$("aiConsultBtn").onclick = () => {
+
+  $("aiConsultArea").style.display =
+    $("aiConsultArea").style.display === "none"
+      ? "block" : "none";
+
+};
+
+$("aiSendBtn").onclick = async () => {
+
+  if (aiBusy) return;
+
+  const question = $("aiQuestion").value.trim();
+
+  if (!question) return;
+
+  aiBusy = true;
+  $("aiSendBtn").disabled = true;
+
+  addAIMessage("사용자", question);
+
+  $("aiQuestion").value = "";
+
+  aiStatus("AI 상담 중...");
+
+  try {
+
+    const result = await callAI("/consult", {
+      message: question,
+      history: aiHistory
+    });
+
+    addAIMessage("AI 산악구조 도우미", result.answer);
+
+    aiHistory.push(
+      { role: "user", content: question },
+      { role: "assistant", content: result.answer }
+    );
+
+    aiHistory = aiHistory.slice(-12);
+
+    aiStatus("AI 상담 완료", "#159447");
+
+  } catch(error) {
+
+    aiStatus(error.message, "#d44");
+
+  } finally {
+
+    aiBusy = false;
+    $("aiSendBtn").disabled = false;
+
+  }
+
+};
+
+$("aiQuestion").addEventListener("keydown", event => {
+
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    $("aiSendBtn").click();
+  }
+
 });
+
+// =========================================
+// 8-2. 새 메시지 위험 자동 분석
+// =========================================
+
+async function analyzeIncomingMessage(data) {
+
+  if (!data || !data.text || !user) return;
+
+  try {
+
+    const result = await callAI("/analyze", {
+      message: data.text
+    });
+
+    // 일반 메시지는 위험 알림에서 제외
+    if (result.category === "general" &&
+        result.risk === "low") {
+      return;
+    }
+
+    const riskColors = {
+      critical: "#d00000",
+      high: "#e34b20",
+      medium: "#bd8100",
+      low: "#666"
+    };
+
+    const riskNames = {
+      critical: "긴급 위험",
+      high: "높은 위험",
+      medium: "주의",
+      low: "낮은 위험"
+    };
+
+    const box = document.createElement("div");
+
+    box.style.padding = "9px";
+    box.style.marginTop = "8px";
+    box.style.background = "#fff4f2";
+    box.style.borderLeft =
+      "4px solid " +
+      (riskColors[result.risk] || "#666");
+
+    box.style.borderRadius = "6px";
+
+    const heading = document.createElement("strong");
+
+    heading.style.color =
+      riskColors[result.risk] || "#666";
+
+    heading.textContent =
+      "🚨 " + riskNames[result.risk];
+
+    const detail = document.createElement("div");
+
+    detail.style.fontSize = "12px";
+    detail.style.marginTop = "5px";
+
+    detail.textContent =
+      "작성자: " + (data.nickname || "사용자") +
+      "\n분류: " + result.category +
+      "\n위험 점수: " + result.score +
+      "\n판단: " + result.reason +
+      "\n권장 조치: " + result.action;
+
+    detail.style.whiteSpace = "pre-wrap";
+
+    box.append(heading, detail);
+
+    $("aiRiskResult").prepend(box);
+
+    // 최근 위험 분석 결과 최대 10개 유지
+    while ($("aiRiskResult").children.length > 10) {
+      $("aiRiskResult").lastElementChild.remove();
+    }
+
+    if (result.urgent || result.risk === "critical") {
+
+      aiStatus(
+        "긴급 위험 메시지 감지 - 구조대원 확인 필요",
+        "#d00000"
+      );
+
+    }
+
+  } catch(error) {
+
+    console.error("AI 위험 분석 오류:", error);
+
+  }
+
+}
+
+// =========================================
+// 8-3. 최근 대화 자동 요약
+// =========================================
+
+$("aiSummaryBtn").onclick = async () => {
+
+  if (aiBusy) return;
+
+  aiBusy = true;
+  $("aiSummaryBtn").disabled = true;
+
+  $("aiSummaryArea").style.display = "block";
+
+  $("aiSummaryResult").textContent =
+    "최근 대화 내용을 분석하고 있습니다...";
+
+  aiStatus("대화 요약 중...");
+
+  try {
+
+    const nodes = Array.from(
+      messagesBox.querySelectorAll(".msg")
+    ).slice(-50);
+
+    const messages = nodes.map(node => {
+
+      const name = node.querySelector(".nick");
+      const content = node.children[1];
+      const time = node.querySelector(".time");
+
+      return {
+        nickname: name?.textContent || "사용자",
+        text: content?.textContent || "",
+        time: time?.textContent || ""
+      };
+
+    });
+
+    if (!messages.length) {
+      throw new Error("요약할 대화가 없습니다.");
+    }
+
+    const result = await callAI("/summary", {
+      messages: messages
+    });
+
+    $("aiSummaryResult").textContent =
+      result.summary;
+
+    aiStatus("상황 요약 완료", "#159447");
+
+  } catch(error) {
+
+    $("aiSummaryResult").textContent =
+      error.message;
+
+    aiStatus(error.message, "#d44");
+
+  } finally {
+
+    aiBusy = false;
+    $("aiSummaryBtn").disabled = false;
+
+  }
+
+};
+
+// =========================================
+// 8-4. 다국어 자동 감지 → 한국어 번역
+// =========================================
+
+$("aiTranslateBtn").onclick = async () => {
+
+  if (aiBusy) return;
+
+  const input = $("aiTranslateText");
+  const output = $("aiTranslationResult");
+
+  if (!input || !output) {
+    aiStatus("번역 화면 요소를 찾을 수 없습니다.", "#d44");
+    return;
+  }
+
+  const text = input.value.trim();
+
+  if (!text) {
+    aiStatus("번역할 문장을 입력하세요.", "#d44");
+    input.focus();
+    return;
+  }
+
+  aiBusy = true;
+  $("aiTranslateBtn").disabled = true;
+
+  output.textContent = "언어 감지 및 한국어 번역 중...";
+
+  try {
+
+    const result = await callAI("/translate", {
+      text: text,
+      language: "ko"
+    });
+
+    if (!result.translation) {
+      throw new Error("번역 결과가 없습니다.");
+    }
+
+    output.textContent = result.translation;
+
+    aiStatus("한국어 번역 완료", "#159447");
+
+  } catch (error) {
+
+    output.textContent = error.message;
+
+    aiStatus("번역 실패: " + error.message, "#d44");
+
+    console.error("번역 오류:", error);
+
+  } finally {
+
+    aiBusy = false;
+    $("aiTranslateBtn").disabled = false;
+
+  }
+
+};
+
 
 </script>
 
